@@ -2,438 +2,1778 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>筋トレサイクル管理</title>
-
-  <!-- PWA / iOS / Android メタ設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="筋トレ管理" />
+  <meta name="apple-mobile-web-app-title" content="4週サイクル" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <title>筋トレ 4週間サイクル管理</title>
   <style>
     :root {
-      --bg: #ffffff;
+      --bg: #f8fafc;
       --surface: #ffffff;
-      --surface-subtle: #f7f8fa;
-      --border: #e5e7eb;
-      --text: #111827;
-      --text-muted: #6b7280;
-      --accent: #111827;
-      --accent-text: #ffffff;
-      --done-bg: #f3f4f6;
-      --done-text: #6b7280;
-      --success: #0f766e;
-      --radius: 14px;
+      --surface-sub: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sub: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --step-color: #e11d48;
+      --step-bg: #fff1f2;
+      --ramp-color: #d97706;
+      --ramp-bg: #fffbeb;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
     }
 
-    .app {
-      max-width: 680px;
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      max-width: 540px;
       margin: 0 auto;
-      padding: calc(16px + env(safe-area-inset-top)) 16px 24px;
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    header {
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-sub);
+      transform: scale(0.95);
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Container */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .lead-text {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    /* Body Part Group */
+    .part-section {
+      margin-bottom: 22px;
+    }
+
+    .part-heading {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 0 4px 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .part-count {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--border);
+      color: var(--text-sub);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Exercise Card on Home */
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .card-top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .type-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .type-icon-box.step {
+      background: var(--step-bg);
+      color: var(--step-color);
+      border: 1px solid #fecdd3;
+    }
+
+    .type-icon-box.ramp {
+      background: var(--ramp-bg);
+      color: var(--ramp-color);
+      border: 1px solid #fde68a;
+    }
+
+    .exercise-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chevron-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-sub);
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Next Preview Box */
+    .next-box {
+      margin-top: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .next-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .next-detail {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .next-weight {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .next-weight small {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .next-reps {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .ramp-mini-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .ramp-mini-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      color: var(--text);
+    }
+
+    .complete-action-btn {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 10px;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .complete-action-btn:active {
+      opacity: 0.9;
+      transform: scale(0.98);
+    }
+
+    .empty-cycle-bar {
+      margin-top: 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-sub);
+      cursor: pointer;
+      background: #fafafa;
+    }
+
+    .empty-cycle-bar span.plus {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Add Exercise CTA */
+    .add-exercise-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed #93c5fd;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Detail View: Cycle Creation */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    /* Drumroll Picker */
+    .drum-wrapper {
+      position: relative;
+      height: 156px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+      user-select: none;
+    }
+
+    .drum-highlight {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 52px;
+      height: 52px;
+      background: var(--surface);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
+    }
+
+    .drum-scroller {
+      position: relative;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .drum-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .drum-spacer {
+      height: 52px;
+    }
+
+    .drum-item {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-sub);
+      transition: color 0.12s, transform 0.12s;
+      cursor: pointer;
+    }
+
+    .drum-item.active {
+      color: var(--primary);
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .primary-btn:active {
+      opacity: 0.9;
+    }
+
+    /* Cycle Accordion / Cards */
+    .cycle-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cycle-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .cycle-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cycle-done-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cycle-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .cycle-base-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--surface-sub);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .cycle-body {
+      padding: 0 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .cycle-block.collapsed .cycle-body {
+      display: none;
+    }
+
+    /* Week Card */
+    .week-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .week-card.completed {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .week-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .week-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .deload-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6366f1;
+      background: #eef2ff;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      color: var(--text-sub);
+    }
+
+    .week-card.completed .status-pill {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .step-main-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .step-weight {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .step-reps {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    /* Ramp 2-col grid */
+    .ramp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .ramp-set-item {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ramp-set-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .ramp-set-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ramp-reps-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-top: 6px;
+    }
+
+    /* Date edit trigger */
+    .date-badge-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .native-date-input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Delete Zone */
+    .danger-zone {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+    }
+
+    .text-danger-btn {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Form Elements */
+    .form-group {
       margin-bottom: 16px;
     }
 
-    .title-wrap h1 {
-      margin: 0;
-      font-size: 1.25rem;
+    .form-label {
+      display: block;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+      color: var(--text);
     }
 
-    .title-wrap p {
-      margin: 2px 0 0;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .cycle-badge {
-      background: var(--surface-subtle);
+    .text-input {
+      width: 100%;
+      height: 44px;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card {
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 15px;
       background: var(--surface);
+      color: var(--text);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .type-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-select-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
       padding: 12px;
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
     }
 
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+    .type-select-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
     }
 
-    .stat-value {
-      font-size: 1.1rem;
-      font-weight: 700;
+    .type-select-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 8px;
+      color: var(--text);
     }
 
-    .stat-sub {
-      font-size: 0.72rem;
-      color: var(--text-muted);
+    .type-select-desc {
+      font-size: 11px;
+      color: var(--text-sub);
       margin-top: 2px;
+      line-height: 1.35;
     }
 
-    .progress-box {
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.6;
       margin-bottom: 18px;
     }
 
-    .progress-header {
+    .modal-actions {
       display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    .section-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin: 18px 0 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .workout-list {
-      display: flex;
-      flex-direction: column;
       gap: 10px;
     }
 
-    .workout-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      background: var(--surface);
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .workout-card.done {
-      background: var(--done-bg);
-      border-color: #d1d5db;
-    }
-
-    .workout-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .workout-name {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .workout-card.done .workout-name {
-      text-decoration: line-through;
-      color: var(--done-text);
-    }
-
-    .workout-meta {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .check-btn {
-      min-width: 72px;
-      height: 38px;
+    .modal-btn {
+      flex: 1;
+      height: 42px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .workout-card.done .check-btn {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    .weight-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .weight-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .step-btn {
-      width: 44px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text);
-      font-size: 0.95rem;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .weight-display {
-      min-width: 78px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .weight-select {
-      height: 38px;
-      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 0 8px;
-      font-size: 0.85rem;
     }
 
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 18px;
+    .modal-btn.confirm-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
     }
 
-    .btn {
-      height: 44px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
+    .modal-btn.confirm-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      grid-column: 1 / -1;
-    }
-
-    .goal-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .field input {
-      width: 100%;
-      height: 38px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0 10px;
-      font-size: 0.92rem;
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .footer-note {
-      margin-top: 16px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-align: center;
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="title-wrap">
-        <h1>筋トレサイクル管理</h1>
-        <p id="statusText">タップで完了・2.5kg刻みで重量調整</p>
-      </div>
-      <div class="cycle-badge" id="cycleBadge">Cycle 1</div>
-    </header>
 
-    <div class="summary-grid">
-      <div class="card">
-        <div class="stat-label">現在体重</div>
-        <div class="stat-value" id="currentWeightVal">81.0 kg</div>
-        <div class="stat-sub" id="weightDiffVal">目標まで +9.0 kg</div>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="headerBackBtn" class="icon-btn hidden" aria-label="戻る">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <h1 id="headerTitle" class="header-title">筋トレ 4週間サイクル管理</h1>
       </div>
-      <div class="card">
-        <div class="stat-label">目標体重</div>
-        <div class="stat-value" id="targetWeightVal">90.0 kg</div>
-        <div class="stat-sub">バルクアップ目標</div>
-      </div>
-      <div class="card">
-        <div class="stat-label">完了種目</div>
-        <div class="stat-value" id="doneCountVal">0 / 0</div>
-        <div class="stat-sub" id="cycleIncrementVal">次サイクル +2.5kg</div>
+      <div id="headerRight">
+        <button id="headerInfoBtn" class="icon-btn hidden" aria-label="計算ルールの確認">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </button>
       </div>
     </div>
+  </header>
 
-    <div class="progress-box">
-      <div class="progress-header">
-        <span>サイクル達成率</span>
-        <span id="progressPercent">0%</span>
+  <!-- VIEW 1: HOME -->
+  <main id="homeView" class="container">
+    <p class="lead-text">部位ごとの4週間サイクル管理を行います。</p>
+    <div id="groupedExercisesContainer"></div>
+    <button id="openAddExerciseBtn" class="add-exercise-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      種目を追加
+    </button>
+  </main>
+
+  <!-- VIEW 2: EXERCISE DETAIL -->
+  <main id="detailView" class="container hidden">
+    <!-- New Cycle Creator -->
+    <section class="panel">
+      <div class="panel-title">新しい4週間サイクルを追加</div>
+      <div id="drumHintText" class="panel-sub">基準重量（1週目）をドラムロールで選択</div>
+      <div class="drum-wrapper">
+        <div class="drum-highlight"></div>
+        <div id="weightDrumScroller" class="drum-scroller"></div>
       </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
+      <button id="createCycleBtn" class="primary-btn">＋ 第1サイクルを作成</button>
+    </section>
+
+    <!-- Cycles List -->
+    <div id="cyclesListContainer"></div>
+
+    <!-- Custom Exercise Delete Button -->
+    <div id="customDeleteContainer" class="danger-zone hidden">
+      <button id="deleteExerciseBtn" class="text-danger-btn">この種目と記録を削除する</button>
+    </div>
+  </main>
+
+  <!-- VIEW 3: ADD EXERCISE -->
+  <main id="addExerciseView" class="container hidden">
+    <div class="panel">
+      <div class="form-group">
+        <label class="form-label" for="newExName">種目名</label>
+        <input id="newExName" class="text-input" type="text" placeholder="例：ラットプルダウン、アームカール" />
       </div>
-    </div>
 
-    <div class="section-title">
-      <span>本日の種目メニュー</span>
-      <span style="font-size:0.75rem;color:var(--text-muted);font-weight:400;">2.5kg単位で変更可能</span>
-    </div>
+      <div class="form-group">
+        <label class="form-label">部位</label>
+        <div id="bodyPartChips" class="chip-group"></div>
+      </div>
 
-    <div class="workout-list" id="workoutList"></div>
+      <div class="form-group">
+        <label class="form-label">種目タイプ</label>
+        <div class="type-cards">
+          <button type="button" id="selectStepType" class="type-select-card selected">
+            <div class="type-icon-box step" style="width:36px;height:36px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 18h4v-4h4v-4h4V6h4"></path>
+              </svg>
+            </div>
+            <div class="type-select-title">ステップアップ</div>
+            <div class="type-select-desc">毎週少しずつ重量を上げていく階段型</div>
+          </button>
 
-    <div class="actions">
-      <button class="btn btn-primary" id="nextCycleBtn" type="button">全種目完了 → 次のサイクルへ（+2.5kg）</button>
-      <button class="btn" id="resetChecksBtn" type="button">チェックをリセット</button>
-      <button class="btn" id="exportJsonBtn" type="button">記録をJSON保存</button>
-    </div>
-
-    <div class="section-title">
-      <span>体重・目標設定</span>
-    </div>
-    <div class="card">
-      <div class="goal-form">
-        <div class="field">
-          <label for="inputCurrentWeight">現在の体重 (kg)</label>
-          <input id="inputCurrentWeight" type="number" step="0.1" />
+          <button type="button" id="selectRampType" class="type-select-card">
+            <div class="type-icon-box ramp" style="width:36px;height:36px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 18h16L20 7 4 18z"></path>
+              </svg>
+            </div>
+            <div class="type-select-title">ランプアップ</div>
+            <div class="type-select-desc">1回の中で段階的に重量を高める坂道型</div>
+          </button>
         </div>
-        <div class="field">
-          <label for="inputTargetWeight">目標の体重 (kg)</label>
-          <input id="inputTargetWeight" type="number" step="0.1" />
+      </div>
+
+      <!-- Step-up specific options -->
+      <div id="stepConfigFields">
+        <div class="form-group">
+          <label class="form-label">1週あたりの増分（0.5kg 〜 5.0kg）</label>
+          <div class="drum-wrapper" style="height:132px;">
+            <div class="drum-highlight" style="top:44px;height:44px;"></div>
+            <div id="incDrumScroller" class="drum-scroller"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">1〜3週目の回数・セット</label>
+          <div id="stepRepChips" class="chip-group"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">4週目（ディロード）の重量割合</label>
+          <div id="deloadChips" class="chip-group"></div>
         </div>
       </div>
-    </div>
 
-    <p class="footer-note">記録はこの端末のブラウザに自動保存されます。</p>
+      <!-- Ramp-up specific options -->
+      <div id="rampConfigFields" class="hidden">
+        <div class="form-group">
+          <label class="form-label">1〜3週目のセット構成</label>
+          <div id="rampRepChips" class="chip-group"></div>
+        </div>
+      </div>
+
+      <button id="saveNewExerciseBtn" class="primary-btn" style="margin-top:8px;">この内容で種目を追加</button>
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="modalTitle" class="modal-title"></div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'workout_cycle_tracker_v1';
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
-    const DEFAULT_STATE = {
-      cycle: 1,
-      stepIncrement: 2.5,
-      currentWeight: 81.0,
-      targetWeight: 90.0,
-      exercises: [
-        { id: 'bench', name: 'ベンチプレス', setsReps: '4セット × 8-10回', weight: 60.0, done: false },
-        { id: 'squat', name: 'スクワット', setsReps: '4セット × 8回', weight: 80.0, done: false },
-        { id: 'deadlift', name: 'デッドリフト', setsReps: '3セット × 6回', weight: 90.0, done: false },
-        { id: 'row', name: 'ケーブルロウ / ラットプル', setsReps: '3セット × 10-12回', weight: 50.0, done: false },
-        { id: 'press', name: 'ショルダープレス / アーノルド', setsReps: '3セット × 10回', weight: 20.0, done: false }
-      ]
-    };
+    const STORAGE_KEY = 'workout_4week_cycle_app_v3';
 
-    let state = loadState();
+    const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕', '体幹'];
+
+    const STEP_REP_PRESETS = [
+      { id: 'big3', label: '8→6→4回 × 5セット', weeks: ['8回 × 5セット', '6回 × 5セット', '4回 × 5セット'], deload: '10回 × 3セット' },
+      { id: '10x3', label: '10回 × 3セット固定', weeks: ['10回 × 3セット', '10回 × 3セット', '10回 × 3セット'], deload: '10回 × 2セット' },
+      { id: '12x3', label: '12回 × 3セット固定', weeks: ['12回 × 3セット', '12回 × 3セット', '12回 × 3セット'], deload: '12回 × 2セット' },
+      { id: '8x4', label: '8回 × 4セット固定', weeks: ['8回 × 4セット', '8回 × 4セット', '8回 × 4セット'], deload: '8回 × 2セット' }
+    ];
+
+    const RAMP_REP_PRESETS = [
+      { id: 'standard', label: '各 6回 → 4-5回 → 2-3回', weeks: ['各 6回', '各 4〜5回', '各 2〜3回'], deload: '各 6回 × 3セット' },
+      { id: 'hypertrophy', label: '各 8回 → 6回 → 4回', weeks: ['各 8回', '各 6回', '各 4回'], deload: '各 8回 × 3セット' }
+    ];
+
+    const DEFAULT_EXERCISES = [
+      {
+        id: 'bench_press',
+        name: 'ベンチプレス',
+        bodyPart: '胸',
+        type: 'step',
+        isDefault: true,
+        weeklyInc: 2.5,
+        repPresetId: 'big3',
+        deloadRatio: 0.7,
+        defaultBaseWeight: 60.0
+      },
+      {
+        id: 'deadlift',
+        name: 'デッドリフト',
+        bodyPart: '背中',
+        type: 'ramp',
+        isDefault: true,
+        repPresetId: 'standard',
+        defaultBaseWeight: 60.0
+      },
+      {
+        id: 'squat',
+        name: 'スクワット',
+        bodyPart: '脚',
+        type: 'ramp',
+        isDefault: true,
+        repPresetId: 'standard',
+        defaultBaseWeight: 50.0
+      }
+    ];
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
-      } catch (e) {
-        return structuredClone(DEFAULT_STATE);
-      }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.exercises) && parsed.exercises.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+        cyclesByExercise: {}
+      };
     }
+
+    let state = loadState();
+    let currentView = 'home'; // 'home' | 'detail' | 'add'
+    let activeExerciseId = null;
+
+    // Add exercise form temporary state
+    let formState = {
+      bodyPart: '胸',
+      type: 'step',
+      weeklyInc: 1.0,
+      stepRepId: '10x3',
+      deloadRatio: 0.7,
+      rampRepId: 'standard'
+    };
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
     }
 
-    function buildWeightOptions(selectedWeight) {
-      const options = [];
-      for (let w = 5; w <= 250; w += 2.5) {
-        const val = Number(w.toFixed(1));
-        const sel = Math.abs(val - selectedWeight) < 0.01 ? 'selected' : '';
-        options.push(`<option value="${val}" ${sel}>${val.toFixed(1)} kg</option>`);
+    function getExercise(id) {
+      return state.exercises.find(e => e.id === id);
+    }
+
+    function getCycles(exId) {
+      if (!state.cyclesByExercise[exId]) {
+        state.cyclesByExercise[exId] = [];
       }
-      return options.join('');
+      return state.cyclesByExercise[exId];
     }
 
-    function render() {
-      const total = state.exercises.length;
-      const doneCount = state.exercises.filter((ex) => ex.done).length;
-      const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-      const diff = (state.targetWeight - state.currentWeight).toFixed(1);
+    // SVG Helpers
+    function getTypeSvg(type, size = 22) {
+      if (type === 'step') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4v-4h4v-4h4V6h4"></path></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16L20 7 4 18z"></path></svg>`;
+    }
 
-      document.getElementById('cycleBadge').textContent = `Cycle ${state.cycle}`;
-      document.getElementById('currentWeightVal').textContent = `${Number(state.currentWeight).toFixed(1)} kg`;
-      document.getElementById('targetWeightVal').textContent = `${Number(state.targetWeight).toFixed(1)} kg`;
-      document.get
+    // Format Date: YYYY-MM-DD -> MM/DD (曜)
+    function formatJapaneseDate(isoStr) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${mm}/${dd} (${days[d.getDay()]})`;
+    }
+
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Calculate Week Data for an Exercise + Base Weight
+    function buildWeeksForCycle(ex, baseWeight) {
+      if (ex.type === 'step') {
+        const inc = Number(ex.weeklyInc || 2.5);
+        const preset = STEP_REP_PRESETS.find(p => p.id === ex.repPresetId) || STEP_REP_PRESETS[0];
+        const deloadRatio = Number(ex.deloadRatio || 0.7);
+        const w1 = baseWeight;
+        const w2 = Math.round((baseWeight + inc) * 10) / 10;
+        const w3 = Math.round((baseWeight + inc * 2) * 10) / 10;
+        const w4 = Math.round((baseWeight * deloadRatio) / 2.5) * 2.5 || Math.round(baseWeight * deloadRatio);
+        return [
+          { week: 1, weight: w1, repsText: preset.weeks[0], completedDate: null },
+          { week: 2, weight: w2, repsText: preset.weeks[1], completedDate: null },
+          { week: 3, weight: w3, repsText: preset.weeks[2], completedDate: null },
+          { week: 4, weight: w4, repsText: preset.deload, isDeload: true, completedDate: null }
+        ];
+      } else {
+        const preset = RAMP_REP_PRESETS.find(p => p.id === ex.repPresetId) || RAMP_REP_PRESETS[0];
+        const ratiosByWeek = [
+          [1.0, 1.2, 1.4, 1.6],
+          [1.1, 1.3, 1.5, 1.7],
+          [1.2, 1.4, 1.6, 1.8]
+        ];
+        const weeks = ratiosByWeek.map((ratios, idx) => ({
+          week: idx + 1,
+          sets: ratios.map(r => Math.round(baseWeight * r)),
+          repsText: preset.weeks[idx],
+          completedDate: null
+        }));
+        weeks.push({
+          week: 4,
+          sets: [Math.round(baseWeight), Math.round(baseWeight), Math.round(baseWeight)],
+          repsText: preset.deload,
+          isDeload: true,
+          completedDate: null
+        });
+        return weeks;
+      }
+    }
+
+    // Navigation
+    function showView(view, exId = null) {
+      currentView = view;
+      activeExerciseId = exId;
+
+      const homeView = document.getElementById('homeView');
+      const detailView = document.getElementById('detailView');
+      const addView = document.getElementById('addExerciseView');
+      const backBtn = document.getElementById('headerBackBtn');
+      const infoBtn = document.getElementById('headerInfoBtn');
+      const titleEl = document.getElementById('headerTitle');
+
+      homeView.classList.add('hidden');
+      detailView.classList.add('hidden');
+      addView.classList.add('hidden');
+      backBtn.classList.add('hidden');
+      infoBtn.classList.add('hidden');
+
+      if (view === 'home') {
+        titleEl.textContent = '筋トレ 4週間サイクル管理';
+        homeView.classList.remove('hidden');
+        renderHome();
+      } else if (view === 'detail') {
+        const ex = getExercise(exId);
+        if (!ex) return showView('home');
+        titleEl.textContent = ex.name;
+        backBtn.classList.remove('hidden');
+        infoBtn.classList.remove('hidden');
+        detailView.classList.remove('hidden');
+        renderDetail(ex);
+      } else if (view === 'add') {
+        titleEl.textContent = '種目を追加';
+        backBtn.classList.remove('hidden');
+        addView.classList.remove('hidden');
+        initAddExerciseForm();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // Render Home (Grouped by Body Part, Icon-only type, No cycle count badge)
+    function renderHome() {
+      const container = document.getElementById('groupedExercisesContainer');
+      container.innerHTML = '';
+
+      // Group exercises preserving BODY_PARTS order + any custom parts
+      const partOrder = [...BODY_PARTS];
+      state.exercises.forEach(ex => {
+        if (!partOrder.includes(ex.bodyPart)) partOrder.push(ex.bodyPart);
+      });
+
+      partOrder.forEach(part => {
+        const list = state.exercises.filter(ex => ex.bodyPart === part);
+        if (list.length === 0) return;
+
+        const section = document.createElement('section');
+        section.className = 'part-section';
+
+        const heading = document.createElement('div');
+        heading.className = 'part-heading';
+        heading.innerHTML = `<span>${part}</span><span class="part-count">${list.length}</span>`;
+        section.appendChild(heading);
+
+        const cardsWrap = document.createElement('div');
+        cardsWrap.className = 'exercise-list';
+
+        list.forEach(ex => {
+          const cycles = getCycles(ex.id);
+          // Find first incomplete week across cycles
+          let nextTarget = null;
+          for (let cIdx = 0; cIdx < cycles.length; cIdx++) {
+            const c = cycles[cIdx];
+            const wIdx = c.weeks.findIndex(w => !w.completedDate);
+            if (wIdx !== -1) {
+              nextTarget = { cycleIndex: cIdx, cycleNumber: c.number, weekIndex: wIdx, weekObj: c.weeks[wIdx] };
+              break;
+            }
+          }
+
+          const card = document.createElement('div');
+          card.className = 'exercise-card';
+
+          const topHtml = `
+            <div class="card-top" data-ex-id="${ex.id}">
+              <div class="card-top-left">
+                <div class="type-icon-box ${ex.type}" aria-label="${ex.type === 'step' ? 'ステップアップ' : 'ランプアップ'}">
+                  ${getTypeSvg(ex.type, 22)}
+                </div>
+                <div class="exercise-name">${escapeHtml(ex.name)}</div>
+              </div>
+              <div class="chevron-circle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+          `;
+
+          let bottomHtml = '';
+          if (nextTarget) {
+            const w = nextTarget.weekObj;
+            if (ex.type === 'step') {
+              bottomHtml = `
+                <div class="next-box">
+                  <div class="next-badge">次回：第${nextTarget.cycleNumber}サイクル ${w.week}週目${w.isDeload ? '（ディロード）' : ''}</div>
+                  <div class="next-detail">
+                    <div class="next-weight">${w.weight}<small>kg</small></div>
+                    <div class="next-reps">${escapeHtml(w.repsText)}</div>
+                  </div>
+                  <button class="complete-action-btn" data-quick-complete="${ex.id}" data-c-idx="${nextTarget.cycleIndex}" data-w-idx="${nextTarget.weekIndex}">
+                    ✓ 完了にする
+                  </button>
+                </div>
+              `;
+            } else {
+              const pills = w.sets.map((s, idx) => `<span class="ramp-mini-pill">${idx + 1}st: ${s}kg</span>`).join('');
+              bottomHtml = `
+                <div class="next-box">
+                  <div class="next-badge">次回：第${nextTarget.cycleNumber}サイクル ${w.week}週目${w.isDeload ? '（ディロード）' : ''}</div>
+                  <div class="ramp-mini-pills">${pills}</div>
+                  <div class="next-reps" style="margin-bottom:10px;">${escapeHtml(w.repsText)}</div>
+                  <button class="complete-action-btn" data-quick-complete="${ex.id}" data-c-idx="${nextTarget.cycleIndex}" data-w-idx="${nextTarget.weekIndex}">
+                    ✓ 完了にする
+                  </button>
+                </div>
+              `;
+            }
+          } else if (cycles.length > 0) {
+            bottomHtml = `
+              <div class="empty-cycle-bar" data-ex-id="${ex.id}">
+                <span>全サイクル完了済み — 次のサイクルを追加</span>
+                <span class="plus">＋ 追加</span>
+              </div>
+            `;
+          } else {
+            bottomHtml = `
+              <div class="empty-cycle-bar" data-ex-id="${ex.id}">
+                <span>サイクル未作成 — タップして追加</span>
+                <span class="plus">＋ 作成</span>
+              </div>
+            `;
+          }
+
+          card.innerHTML = topHtml + bottomHtml;
+          cardsWrap.appendChild(card);
+        });
+
+        section.appendChild(cardsWrap);
+        container.appendChild(section);
+      });
+
+      // Bind navigation clicks
+      container.querySelectorAll('[data-ex-id]').forEach(el => {
+        el.addEventListener('click', () => {
+          showView('detail', el.getAttribute('data-ex-id'));
+        });
+      });
+
+      // Bind quick complete buttons
+      container.querySelectorAll('[data-quick-complete]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const exId = btn.getAttribute('data-quick-complete');
+          const cIdx = Number(btn.getAttribute('data-c-idx'));
+          const wIdx = Number(btn.getAttribute('data-w-idx'));
+          const cycles = getCycles(exId);
+          if (cycles[cIdx] && cycles[cIdx].weeks[wIdx]) {
+            cycles[cIdx].weeks[wIdx].completedDate = getTodayIso();
+            saveState();
+            renderHome();
+          }
+        });
+      });
+    }
+
+    // Weight Drumroll Setup (10.0 kg to 300.0 kg in 2.5 kg increments)
+    let selectedBaseWeight = 40.0;
+
+    function setupWeightDrumroll(initialWeight) {
+      const scroller = document.getElementById('weightDrumScroller');
+      scroller.innerHTML = '';
+      const weights = [];
+      for (let w = 10.0; w <= 300.0; w = Math.round((w + 2.5) * 10) / 10) {
+        weights.push(w);
+      }
+
+      const topSpacer = document.createElement('div');
+      topSpacer.className = 'drum-spacer';
+      scroller.appendChild(topSpacer);
+
+      weights.forEach((w, idx) => {
+        const item = document.createElement('div');
+        item.className = 'drum-item';
+        item.dataset.weight = w.toFixed(1);
+        item.textContent = `${w.toFixed(1)} kg`;
+        item.addEventListener('click', () => {
+          scroller.scrollTo({ top: idx * 52, behavior: 'smooth' });
+        });
+        scroller.appendChild(item);
+      });
+
+      const bottomSpacer = document.createElement('div');
+      bottomSpacer.className = 'drum-spacer';
+      scroller.appendChild(bottomSpacer);
+
+      // Find nearest index
+      let targetIdx = weights.findIndex(w => Math.abs(w - initialWeight) < 0.1);
+      if (targetIdx === -1) targetIdx = 0;
+      selectedBaseWeight = weights[targetIdx];
+
+      const updateActive = () => {
+        const idx = Math.round(scroller.scrollTop / 52);
+        const clamped = Math.max(0, Math.min(weights.length - 1, idx));
+        selectedBaseWeight = weights[clamped];
+        scroller.querySelectorAll('.drum-item').forEach((el, i) => {
+          el.classList.toggle('active', i === clamped);
+        });
+      };
+
+      scroller.onscroll = updateActive;
+      requestAnimationFrame(() => {
+        scroller.scrollTop = targetIdx * 52;
+        updateActive();
+      });
+    }
+
+    // Render Detail View
+    function renderDetail(ex) {
+      const cycles = getCycles(ex.id);
+      const nextCycleNum = cycles.length + 1;
+      document.getElementById('createCycleBtn').textContent = `＋ 第${nextCycleNum}サイクルを作成`;
+
+      // Auto-suggest +2.5 kg from last cycle's baseWeight
+      let suggestedWeight = ex.defaultBaseWeight || 40.0;
+      if (cycles.length > 0) {
+        const lastBase = Number(cycles[cycles.length - 1].baseWeight);
+        suggestedWeight = Math.min(300.0, Math.round((lastBase + 2.5) * 10) / 10);
+        document.getElementById('drumHintText').textContent = `前回基準（${lastBase.toFixed(1)}kg）から +2.5kg に自動セット済み`;
+      } else {
+        document.getElementById('drumHintText').textContent = '基準重量（1週目）をドラムロールで選択（10.0kg〜）';
+      }
+      setupWeightDrumroll(suggestedWeight);
+
+      // Delete button visibility (only custom exercises)
+      const deleteWrap = document.getElementById('customDeleteContainer');
+      if (ex.isDefault) {
+        deleteWrap.classList.add('hidden');
+      } else {
+        deleteWrap.classList.remove('hidden');
+      }
+
+      renderCyclesList(ex);
+    }
+
+    function renderCyclesList(ex) {
+      const container = document.getElementById('cyclesListContainer');
+      container.innerHTML = '';
+      const cycles = getCycles(ex.id);
+
+      // Show newest cycle at top
+      [...cycles].reverse().forEach(cycle => {
+        const allDone = cycle.weeks.every(w => Boolean(w.completedDate));
+        if (typeof cycle.collapsed === 'undefined') {
+          cycle.collapsed = allDone;
+        }
+
+        const block = document.createElement('div');
+        block.className = `cycle-block ${cycle.collapsed ? 'collapsed' : ''}`;
+
+        const header = document.createElement('div');
+        header.className = 'cycle-header';
+        header.innerHTML = `
+          <div class="cycle-header-left">
+            ${allDone ? '<span class="cycle-done-check">✓</span>' : ''}
+            <span class="cycle-title">第${cycle.number}サイクル</span>
+            <span class="cycle-base-tag">基準 ${Number(cycle.baseWeight).toFixed(1)}kg</span>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="transform:${cycle.collapsed ? 'rotate(0deg)' : 'rotate(180deg)'};transition:transform 0.15s;">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        `;
+        header.addEventListener('click', () => {
+          cycle.collapsed = !cycle.collapsed;
+          saveState();
+          renderCyclesList(ex);
+        });
+        block.appendChild(header);
+
+        const body = document.createElement('div');
+        body.className = 'cycle-body';
+
+        cycle.weeks.forEach((w, wIdx) => {
+          const isDone = Boolean(w.completedDate);
+          const card = document.createElement('div');
+          card.className = `week-card ${isDone ? 'completed' : ''}`;
+
+          const statusHtml = isDone
+            ? `<span class="date-badge-wrap" onclick="event.stopPropagation()">
+                 <span class="status-pill">${formatJapaneseDate(w.completedDate)} 完了 ✎</span>
+                 <input type="date" class="native-date-input" value="${w.completedDate}" data-c-num="${cycle.number}" data-w-idx="${wIdx}" />
+               </span>`
+            : `<span class="status-pill">未完了（タップで完了）</span>`;
+
+          let contentHtml = '';
+          if (ex.type === 'step') {
+            contentHtml = `
+              <div class="step-main-row">
+                <div class="step-weight">${w.weight}<span style="font-size:14px;font-weight:600;margin-left:2px;">kg</span></div>
+                <div class="step-reps">${escapeHtml(w.repsText)}</div>
+              </div>
+            `;
+          } else {
+            const setsHtml = w.sets.map((val, idx) => `
+              <div class="ramp-set-item">
+                <span class="ramp-set-num">${idx + 1}セット目</span>
+                <span class="ramp-set-val">${val} kg</span>
+              </div>
+            `).join('');
+            contentHtml = `
+              <div class="ramp-grid">${setsHtml}</div>
+              <div class="ramp-reps-note">${escapeHtml(w.repsText)}</div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="week-top">
+              <div class="week-label">
+                <span>${w.week}週目</span>
+                ${w.isDeload ? '<span class="deload-tag">ディロード</span>' : ''}
+              </div>
+              ${statusHtml}
+            </div>
+            ${contentHtml}
+          `;
+
+          // Card tap toggles completion
+          card.addEventListener('click', () => {
+            if (!w.completedDate) {
+              w.completedDate = getTodayIso();
+              if (cycle.weeks.every(item => Boolean(item.completedDate))) {
+                cycle.collapsed = true;
+              }
+              saveState();
+              renderCyclesList(ex);
+            } else {
+              openModal({
+                title: '完了記録の解除確認',
+                body: `「第${cycle.number}サイクル ${w.week}週目（${formatJapaneseDate(w.completedDate)} 完了）」を未完了に戻しますか？`,
+                confirmText: '未完了に戻す',
+                danger: true,
+                onConfirm: () => {
+                  w.completedDate = null;
+                  cycle.collapsed = false;
+                  saveState();
+                  renderCyclesList(ex);
+                }
+              });
+            }
+          });
+
+          // Native date change
+          const dateInput = card.querySelector('.native-date-input');
+          if (dateInput) {
+            dateInput.addEventListener('change', (e) => {
+              if (e.target.value) {
+                w.completedDate = e.target.value;
+                saveState();
+                renderCyclesList(ex);
+              }
+            });
+          }
+
+          body.appendChild(card);
+        });
+
+        block.appendChild(body);
+        container.appendChild(block);
+      });
+    }
+
+    // Create Cycle Handler
+    document.getElementById('createCycleBtn').addEventListener('click', () => {
+      const ex = getExercise(activeExerciseId);
+      if (!ex) return;
+      const cycles = getCycles(ex.id);
+      const newCycle = {
+        number: cycles.length + 1,
+        baseWeight: selectedBaseWeight,
+        collapsed: false,
+        weeks: buildWeeksForCycle(ex, selectedBaseWeight)
+      };
+      cycles.push(newCycle);
+      saveState();
+      renderDetail(ex);
+    });
+
+    // Delete Custom Exercise Handler
+    document.getElementById('deleteExerciseBtn').addEventListener('click', () => {
+      const ex = getExercise(activeExerciseId);
+      if (!ex || ex.isDefault) return;
+      openModal({
+        title: `「${ex.name}」を削除しますか？`,
+        body: 'この種目を削除すると、これまでに保存されたすべてのサイクル・完了記録も完全に消去され、元に戻せません。',
+        confirmText: '削除する',
+        danger: true,
+        onConfirm: () => {
+          state.exercises = state.exercises.filter(item => item.id !== ex.id);
+          delete state.cyclesByExercise[ex.id];
+          saveState();
+          showView('home');
+        }
+      });
+    });
+
+    // Add Exercise View Logic
+    function initAddExerciseForm() {
+      document.getElementById('newExName').value = '';
+      formState = {
+        bodyPart: '胸',
+        type: 'step',
+        weeklyInc: 1.0,
+        stepRepId: '10x3',
+        deloadRatio: 0.7,
+        rampRepId: 'standard'
+      };
+      renderFormChips();
+      updateFormTypeUI();
+      setupIncrementDrumroll(1.0);
+    }
+
+    function renderFormChips() {
+      // Body parts
+      const bpContainer = document.getElementById('bodyPartChips');
+      bpContainer.innerHTML = BODY_PARTS.map(bp => `
+        <button type="button" class="chip-btn ${formState.bodyPart === bp ? 'selected' : ''}" data-bp="${bp}">${bp}</button>
+      `).join('');
+      bpContainer.querySelectorAll('[data-bp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.bodyPart = btn.getAttribute('data-bp');
+          renderFormChips();
+        });
+      });
+
+      // Step Rep Presets
+      const stepRepContainer = document.getElementById('stepRepChips');
+      stepRepContainer.innerHTML = STEP_REP_PRESETS.map(p => `
+        <button type="button" class="chip-btn ${formState.stepRepId === p.id ? 'selected' : ''}" data-srep="${p.id}">${p.label}</button>
+      `).join('');
+      stepRepContainer.querySelectorAll('[data-srep]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.stepRepId = btn.getAttribute('data-srep');
+          renderFormChips();
+        });
+      });
+
+      // Deload Ratios
+      const deloadOptions = [
+        { val: 0.65, label: '65%' },
+        { val: 0.7, label: '70%' },
+        { val: 0.8, label: '80%' }
+      ];
+      const deloadContainer = document.getElementById('deloadChips');
+      deloadContainer.innerHTML = deloadOptions.map(d => `
+        <button type="button" class="chip-btn ${formState.deloadRatio === d.val ? 'selected' : ''}" data-deload="${d.val}">${d.label}</button>
+      `).join('');
+      deloadContainer.querySelectorAll('[data-deload]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.deloadRatio = Number(btn.getAttribute('data-deload'));
+          renderFormChips();
+        });
+      });
+
+      // Ramp Rep Presets
+      const rampRepContainer = document.getElementById('rampRepChips');
+      rampRepContainer.innerHTML = RAMP_REP_PRESETS.map(p => `
+        <button type="button" class="chip-btn ${formState.rampRepId === p.id ? 'selected' : ''}" data-rrep="${p.id}">${p.label}</button>
+      `).join('');
+      rampRepContainer.querySelectorAll('[data-rrep]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.rampRepId = btn.getAttribute('data-rrep');
+          renderFormChips();
+        });
+      });
+    }
+
+    // Increment Drumroll (0.5 kg to 5.0 kg in 0.5 kg steps)
+    function setupIncrementDrumroll(initialInc) {
+      const scroller = document.getElementById('incDrumScroller');
+      scroller.innerHTML = '';
+      const values = [];
+      for (let v = 0.5; v <= 5.0; v = Math.round((v + 0.5) * 10) / 10) {
+        values.push(v);
+      }
+
+      const itemHeight = 44;
+      const topSpacer = document.createElement('div');
+      topSpacer.style.height = `${itemHeight}px`;
+      scroller.appendChild(topSpacer);
+
+      values.forEach((v, idx) => {
+        const item = document.createElement('div');
+        item.className = 'drum-item';
+        item.style.height = `${itemHeight}px`;
+        item.style.fontSize = '18px';
+        item.textContent = `+${v.toFixed(1)} kg / 週`;
+        item.addEventListener('click', () => {
+          scroller.scrollTo({ top: idx * itemHeight, behavior: 'smooth' });
+        });
+        scroller.appendChild(item);
+      });
+
+      const bottomSpacer = document.createElement('div');
+      bottomSpacer.style.height = `${itemHeight}px`;
+      scroller.appendChild(bottomSpacer);
+
+      let targetIdx = values.findIndex(v => Math.abs(v - initialInc) < 0.05);
+      if (targetIdx === -1) targetIdx = 1; // 1.0 kg
+      formState.weeklyInc = values[targetIdx];
+
+      const updateActive = () => {
+        const idx = Math.round(scroller.scrollTop / itemHeight);
+        const clamped = Math.max(0, Math.min(values.length - 1, idx));
+        formState.weeklyInc = values[clamped];
+        scroller.querySelectorAll('.drum-item').forEach((el, i) => {
+          el.classList.toggle('active', i === clamped);
+        });
+      };
+
+      scroller.onscroll = updateActive;
+      requestAnimationFrame(() => {
+        scroller.scrollTop = targetIdx * itemHeight;
+        updateActive();
+      });
+    }
+
+    function updateFormTypeUI() {
+      const isStep = formState.type === 'step';
+      document.getElementById('selectStepType').classList.toggle('selected', isStep);
+      document.getElementById('selectRampType').classList.toggle('selected', !isStep);
+      document.getElementById('stepConfigFields').classList.toggle('hidden', !isStep);
+      document.getElementById('rampConfigFields').classList.toggle('hidden', isStep);
+      if (isStep) {
+        setupIncrementDrumroll(formState.weeklyInc);
+      }
+    }
+
+    document.getElementById('selectStepType').addEventListener('click', () => {
+      formState.type = 'step';
+      updateFormTypeUI();
+    });
+
+    document.getElementById('selectRampType').addEventListener('click', () => {
+      formState.type = 'ramp';
+      updateFormTypeUI();
+    });
+
+    document.getElementById('saveNewExerciseBtn').addEventListener('click', () => {
+      const nameInput = document.getElementById('newExName');
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.focus();
+        openModal({
+          title: '種目名を入力してください',
+          body: '例：「ラットプルダウン」「アームカール」などの種目名を入力してから追加ボタンを押してください。',
+          confirmText: 'OK',
+          danger: false
+        });
+        return;
+      }
+
+      const newEx = {
+        id: 'custom_' + Date.now(),
+        name,
+        bodyPart: formState.bodyPart,
+        type: formState.type,
+        isDefault: false,
+        weeklyInc: formState.weeklyInc,
+        repPresetId: formState.type === 'step' ? formState.stepRepId : formState.rampRepId,
+        deloadRatio: formState.deloadRatio,
+        defaultBaseWeight: 20.0
+      };
+
+      state.exercises.push(newEx);
+      saveState();
+      showView('home');
+    });
+
+    // Header Buttons
+    document.getElementById('openAddExerciseBtn').addEventListener('click', () => showView('add'));
+    document.getElementById('headerBackBtn').addEventListener('click', () => showView('home'));
+    document.getElementById('headerInfoBtn').addEventListener('click', () => {
+      const ex = getExercise(activeExerciseId);
+      if (!ex) return;
+      if (ex.type === 'step') {
+        const inc = Number(ex.weeklyInc || 2.5);
+        const pct = Math.round((ex.deloadRatio || 0.7) * 100);
+        openModal({
+          title: `${ex.name}（ステップアップ式）`,
+          body: `基準重量 W に対し、毎週 +${inc.toFixed(1)}kg ずつ負荷を上げていきます。<br><br>・1週目：W<br>・2週目：W + ${inc.toFixed(1)}kg<br>・3週目：W + ${(inc * 2).toFixed(1)}kg<br>・4週目（ディロード）：W の ${pct}%`,
+          confirmText: '閉じる',
+          danger: false
+        });
+      } else {
+        openModal({
+          title: `${ex.name}（ランプアップ式）`,
+          body: `基準重量 W に対し、1回のトレーニング内で4段階に負荷を高めます（整数に四捨五入）。<br><br>・1週目：1.0W / 1.2W / 1.4W / 1.6W<br>・2週目：1.1W / 1.3W / 1.5W / 1.7W<br>・3週目：1.2W / 1.4W / 1.6W / 1.8W<br>・4週目（ディロード）：1.0W × 3セット`,
+          confirmText: '閉じる',
+          danger: false
+        });
+      }
+    });
+
+    // Modal Helper
+    function openModal({ title, body, confirmText = 'OK', danger = false, onConfirm = null }) {
+      const backdrop = document.getElementById('modalBackdrop');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = body;
+      const actions = document.getElementById('modalActions');
+      actions.innerHTML = '';
+
+      if (onConfirm) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'modal-btn';
+        cancelBtn.textContent = 'キャンセル';
+        cancelBtn.onclick = () => backdrop.classList.remove('open');
+        actions.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement('button');
+      okBtn.className = `modal-btn ${danger ? 'confirm-danger' : 'confirm-primary'}`;
+      okBtn.textContent = confirmText;
+      okBtn.onclick = () => {
+        backdrop.classList.remove('open');
+        if (onConfirm) onConfirm();
+      };
+      actions.appendChild(okBtn);
+
+      backdrop.classList.add('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Boot
+    showView('home');
+  </script>
+</body>
+</html>
