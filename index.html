@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>筋トレサイクル管理</title>
+
+  <!-- PWA / iOS / Android メタ設定 -->
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="筋トレ管理" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #f7f8fa;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --accent: #111827;
+      --accent-text: #ffffff;
+      --done-bg: #f3f4f6;
+      --done-text: #6b7280;
+      --success: #0f766e;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 24px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .cycle-badge {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .progress-box {
+      margin-bottom: 18px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .workout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .workout-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: var(--surface);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .workout-card.done {
+      background: var(--done-bg);
+      border-color: #d1d5db;
+    }
+
+    .workout-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .workout-name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .workout-card.done .workout-name {
+      text-decoration: line-through;
+      color: var(--done-text);
+    }
+
+    .workout-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .check-btn {
+      min-width: 72px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .workout-card.done .check-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .weight-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .weight-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .weight-display {
+      min-width: 78px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .weight-select {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 8px;
+      font-size: 0.85rem;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      grid-column: 1 / -1;
+    }
+
+    .goal-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-wrap">
+        <h1>筋トレサイクル管理</h1>
+        <p id="statusText">タップで完了・2.5kg刻みで重量調整</p>
+      </div>
+      <div class="cycle-badge" id="cycleBadge">Cycle 1</div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="card">
+        <div class="stat-label">現在体重</div>
+        <div class="stat-value" id="currentWeightVal">81.0 kg</div>
+        <div class="stat-sub" id="weightDiffVal">目標まで +9.0 kg</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">目標体重</div>
+        <div class="stat-value" id="targetWeightVal">90.0 kg</div>
+        <div class="stat-sub">バルクアップ目標</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">完了種目</div>
+        <div class="stat-value" id="doneCountVal">0 / 0</div>
+        <div class="stat-sub" id="cycleIncrementVal">次サイクル +2.5kg</div>
+      </div>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-header">
+        <span>サイクル達成率</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>本日の種目メニュー</span>
+      <span style="font-size:0.75rem;color:var(--text-muted);font-weight:400;">2.5kg単位で変更可能</span>
+    </div>
+
+    <div class="workout-list" id="workoutList"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="nextCycleBtn" type="button">全種目完了 → 次のサイクルへ（+2.5kg）</button>
+      <button class="btn" id="resetChecksBtn" type="button">チェックをリセット</button>
+      <button class="btn" id="exportJsonBtn" type="button">記録をJSON保存</button>
+    </div>
+
+    <div class="section-title">
+      <span>体重・目標設定</span>
+    </div>
+    <div class="card">
+      <div class="goal-form">
+        <div class="field">
+          <label for="inputCurrentWeight">現在の体重 (kg)</label>
+          <input id="inputCurrentWeight" type="number" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="inputTargetWeight">目標の体重 (kg)</label>
+          <input id="inputTargetWeight" type="number" step="0.1" />
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">記録はこの端末のブラウザに自動保存されます。</p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'workout_cycle_tracker_v1';
+
+    const DEFAULT_STATE = {
+      cycle: 1,
+      stepIncrement: 2.5,
+      currentWeight: 81.0,
+      targetWeight: 90.0,
+      exercises: [
+        { id: 'bench', name: 'ベンチプレス', setsReps: '4セット × 8-10回', weight: 60.0, done: false },
+        { id: 'squat', name: 'スクワット', setsReps: '4セット × 8回', weight: 80.0, done: false },
+        { id: 'deadlift', name: 'デッドリフト', setsReps: '3セット × 6回', weight: 90.0, done: false },
+        { id: 'row', name: 'ケーブルロウ / ラットプル', setsReps: '3セット × 10-12回', weight: 50.0, done: false },
+        { id: 'press', name: 'ショルダープレス / アーノルド', setsReps: '3セット × 10回', weight: 20.0, done: false }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function buildWeightOptions(selectedWeight) {
+      const options = [];
+      for (let w = 5; w <= 250; w += 2.5) {
+        const val = Number(w.toFixed(1));
+        const sel = Math.abs(val - selectedWeight) < 0.01 ? 'selected' : '';
+        options.push(`<option value="${val}" ${sel}>${val.toFixed(1)} kg</option>`);
+      }
+      return options.join('');
+    }
+
+    function render() {
+      const total = state.exercises.length;
+      const doneCount = state.exercises.filter((ex) => ex.done).length;
+      const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      const diff = (state.targetWeight - state.currentWeight).toFixed(1);
+
+      document.getElementById('cycleBadge').textContent = `Cycle ${state.cycle}`;
+      document.getElementById('currentWeightVal').textContent = `${Number(state.currentWeight).toFixed(1)} kg`;
+      document.getElementById('targetWeightVal').textContent = `${Number(state.targetWeight).toFixed(1)} kg`;
+      document.get
