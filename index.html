@@ -49,7 +49,7 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
       overscroll-behavior-y: none;
     }
 
@@ -502,12 +502,11 @@
     }
 
     .cycle-body {
-      padding: 0 14px 14px;
+      padding: 12px 14px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       border-top: 1px solid var(--border);
-      padding-top: 12px;
     }
 
     .cycle-block.collapsed .cycle-body {
@@ -521,12 +520,18 @@
       padding: 13px 14px;
       background: var(--surface);
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      scroll-margin-top: 76px;
     }
 
     .week-card.completed {
       background: var(--success-bg);
       border-color: var(--success-border);
+    }
+
+    .week-card.current-target {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .week-top {
@@ -544,6 +549,16 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .today-target-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 1px 7px;
+      border-radius: 999px;
     }
 
     .deload-tag {
@@ -856,8 +871,11 @@
 
   <!-- VIEW 2: EXERCISE DETAIL -->
   <main id="detailView" class="container hidden">
-    <!-- New Cycle Creator -->
-    <section class="panel">
+    <!-- Cycles List (Chronological: 第1サイクル -> 第2サイクル -> ...) -->
+    <div id="cyclesListContainer"></div>
+
+    <!-- New Cycle Creator (Placed at the bottom so cycles stack downward) -->
+    <section id="newCycleCreatorPanel" class="panel" style="scroll-margin-top: 76px;">
       <div class="panel-title">新しい4週間サイクルを追加</div>
       <div id="drumHintText" class="panel-sub">基準重量（1週目）をドラムロールで選択</div>
       <div class="drum-wrapper">
@@ -866,9 +884,6 @@
       </div>
       <button id="createCycleBtn" class="primary-btn">＋ 第1サイクルを作成</button>
     </section>
-
-    <!-- Cycles List -->
-    <div id="cyclesListContainer"></div>
 
     <!-- Custom Exercise Delete Button -->
     <div id="customDeleteContainer" class="danger-zone hidden">
@@ -1085,6 +1100,18 @@
       return `${y}-${m}-${d}`;
     }
 
+    // Find next incomplete workout (cycleIndex, weekIndex)
+    function findNextWorkout(cycles) {
+      for (let cIdx = 0; cIdx < cycles.length; cIdx++) {
+        const c = cycles[cIdx];
+        const wIdx = c.weeks.findIndex(w => !w.completedDate);
+        if (wIdx !== -1) {
+          return { cycleIndex: cIdx, cycleNumber: c.number, weekIndex: wIdx, weekObj: c.weeks[wIdx] };
+        }
+      }
+      return null;
+    }
+
     // Calculate Week Data for an Exercise + Base Weight
     function buildWeeksForCycle(ex, baseWeight) {
       if (ex.type === 'step') {
@@ -1147,6 +1174,7 @@
         titleEl.textContent = '筋トレ 4週間サイクル管理';
         homeView.classList.remove('hidden');
         renderHome();
+        window.scrollTo(0, 0);
       } else if (view === 'detail') {
         const ex = getExercise(exId);
         if (!ex) return showView('home');
@@ -1154,22 +1182,21 @@
         backBtn.classList.remove('hidden');
         infoBtn.classList.remove('hidden');
         detailView.classList.remove('hidden');
-        renderDetail(ex);
+        renderDetail(ex, true);
       } else if (view === 'add') {
         titleEl.textContent = '種目を追加';
         backBtn.classList.remove('hidden');
         addView.classList.remove('hidden');
         initAddExerciseForm();
+        window.scrollTo(0, 0);
       }
-      window.scrollTo(0, 0);
     }
 
-    // Render Home (Grouped by Body Part, Icon-only type, No cycle count badge)
+    // Render Home
     function renderHome() {
       const container = document.getElementById('groupedExercisesContainer');
       container.innerHTML = '';
 
-      // Group exercises preserving BODY_PARTS order + any custom parts
       const partOrder = [...BODY_PARTS];
       state.exercises.forEach(ex => {
         if (!partOrder.includes(ex.bodyPart)) partOrder.push(ex.bodyPart);
@@ -1192,16 +1219,7 @@
 
         list.forEach(ex => {
           const cycles = getCycles(ex.id);
-          // Find first incomplete week across cycles
-          let nextTarget = null;
-          for (let cIdx = 0; cIdx < cycles.length; cIdx++) {
-            const c = cycles[cIdx];
-            const wIdx = c.weeks.findIndex(w => !w.completedDate);
-            if (wIdx !== -1) {
-              nextTarget = { cycleIndex: cIdx, cycleNumber: c.number, weekIndex: wIdx, weekObj: c.weeks[wIdx] };
-              break;
-            }
-          }
+          const nextTarget = findNextWorkout(cycles);
 
           const card = document.createElement('div');
           card.className = 'exercise-card';
@@ -1275,14 +1293,12 @@
         container.appendChild(section);
       });
 
-      // Bind navigation clicks
       container.querySelectorAll('[data-ex-id]').forEach(el => {
         el.addEventListener('click', () => {
           showView('detail', el.getAttribute('data-ex-id'));
         });
       });
 
-      // Bind quick complete buttons
       container.querySelectorAll('[data-quick-complete]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1292,6 +1308,9 @@
           const cycles = getCycles(exId);
           if (cycles[cIdx] && cycles[cIdx].weeks[wIdx]) {
             cycles[cIdx].weeks[wIdx].completedDate = getTodayIso();
+            if (cycles[cIdx].weeks.every(item => Boolean(item.completedDate))) {
+              cycles[cIdx].collapsed = true;
+            }
             saveState();
             renderHome();
           }
@@ -1299,7 +1318,7 @@
       });
     }
 
-    // Weight Drumroll Setup (10.0 kg to 300.0 kg in 2.5 kg increments)
+    // Weight Drumroll Setup
     let selectedBaseWeight = 40.0;
 
     function setupWeightDrumroll(initialWeight) {
@@ -1329,7 +1348,6 @@
       bottomSpacer.className = 'drum-spacer';
       scroller.appendChild(bottomSpacer);
 
-      // Find nearest index
       let targetIdx = weights.findIndex(w => Math.abs(w - initialWeight) < 0.1);
       if (targetIdx === -1) targetIdx = 0;
       selectedBaseWeight = weights[targetIdx];
@@ -1350,13 +1368,35 @@
       });
     }
 
+    // Anchor scroll helper to today's active workout (or new cycle creator)
+    function anchorToActiveWorkout(ex) {
+      const cycles = getCycles(ex.id);
+      const nextTarget = findNextWorkout(cycles);
+
+      requestAnimationFrame(() => {
+        if (nextTarget) {
+          const targetEl = document.getElementById(`week-card-${nextTarget.cycleNumber}-${nextTarget.weekObj.week}`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
+        // All cycles completed or none created yet -> scroll to creator panel at bottom
+        const creatorPanel = document.getElementById('newCycleCreatorPanel');
+        if (creatorPanel && cycles.length > 0) {
+          creatorPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      });
+    }
+
     // Render Detail View
-    function renderDetail(ex) {
+    function renderDetail(ex, shouldAnchor = false) {
       const cycles = getCycles(ex.id);
       const nextCycleNum = cycles.length + 1;
       document.getElementById('createCycleBtn').textContent = `＋ 第${nextCycleNum}サイクルを作成`;
 
-      // Auto-suggest +2.5 kg from last cycle's baseWeight
       let suggestedWeight = ex.defaultBaseWeight || 40.0;
       if (cycles.length > 0) {
         const lastBase = Number(cycles[cycles.length - 1].baseWeight);
@@ -1367,7 +1407,6 @@
       }
       setupWeightDrumroll(suggestedWeight);
 
-      // Delete button visibility (only custom exercises)
       const deleteWrap = document.getElementById('customDeleteContainer');
       if (ex.isDefault) {
         deleteWrap.classList.add('hidden');
@@ -1376,18 +1415,27 @@
       }
 
       renderCyclesList(ex);
+
+      if (shouldAnchor) {
+        anchorToActiveWorkout(ex);
+      }
     }
 
     function renderCyclesList(ex) {
       const container = document.getElementById('cyclesListContainer');
       container.innerHTML = '';
       const cycles = getCycles(ex.id);
+      const nextTarget = findNextWorkout(cycles);
 
-      // Show newest cycle at top
-      [...cycles].reverse().forEach(cycle => {
+      // Render in chronological order: 第1サイクル -> 第2サイクル -> 第3サイクル... (stacking downward)
+      cycles.forEach(cycle => {
         const allDone = cycle.weeks.every(w => Boolean(w.completedDate));
         if (typeof cycle.collapsed === 'undefined') {
           cycle.collapsed = allDone;
+        }
+        // Ensure the cycle containing today's active workout is expanded
+        if (nextTarget && nextTarget.cycleNumber === cycle.number) {
+          cycle.collapsed = false;
         }
 
         const block = document.createElement('div');
@@ -1417,8 +1465,15 @@
 
         cycle.weeks.forEach((w, wIdx) => {
           const isDone = Boolean(w.completedDate);
+          const isCurrentTarget = Boolean(
+            nextTarget &&
+            nextTarget.cycleNumber === cycle.number &&
+            nextTarget.weekObj.week === w.week
+          );
+
           const card = document.createElement('div');
-          card.className = `week-card ${isDone ? 'completed' : ''}`;
+          card.id = `week-card-${cycle.number}-${w.week}`;
+          card.className = `week-card ${isDone ? 'completed' : ''} ${isCurrentTarget ? 'current-target' : ''}`;
 
           const statusHtml = isDone
             ? `<span class="date-badge-wrap" onclick="event.stopPropagation()">
@@ -1452,6 +1507,7 @@
             <div class="week-top">
               <div class="week-label">
                 <span>${w.week}週目</span>
+                ${isCurrentTarget ? '<span class="today-target-tag">今回対象</span>' : ''}
                 ${w.isDeload ? '<span class="deload-tag">ディロード</span>' : ''}
               </div>
               ${statusHtml}
@@ -1459,7 +1515,6 @@
             ${contentHtml}
           `;
 
-          // Card tap toggles completion
           card.addEventListener('click', () => {
             if (!w.completedDate) {
               w.completedDate = getTodayIso();
@@ -1468,6 +1523,7 @@
               }
               saveState();
               renderCyclesList(ex);
+              anchorToActiveWorkout(ex);
             } else {
               openModal({
                 title: '完了記録の解除確認',
@@ -1484,7 +1540,6 @@
             }
           });
 
-          // Native date change
           const dateInput = card.querySelector('.native-date-input');
           if (dateInput) {
             dateInput.addEventListener('change', (e) => {
@@ -1517,7 +1572,7 @@
       };
       cycles.push(newCycle);
       saveState();
-      renderDetail(ex);
+      renderDetail(ex, true);
     });
 
     // Delete Custom Exercise Handler
@@ -1555,7 +1610,6 @@
     }
 
     function renderFormChips() {
-      // Body parts
       const bpContainer = document.getElementById('bodyPartChips');
       bpContainer.innerHTML = BODY_PARTS.map(bp => `
         <button type="button" class="chip-btn ${formState.bodyPart === bp ? 'selected' : ''}" data-bp="${bp}">${bp}</button>
@@ -1567,7 +1621,6 @@
         });
       });
 
-      // Step Rep Presets
       const stepRepContainer = document.getElementById('stepRepChips');
       stepRepContainer.innerHTML = STEP_REP_PRESETS.map(p => `
         <button type="button" class="chip-btn ${formState.stepRepId === p.id ? 'selected' : ''}" data-srep="${p.id}">${p.label}</button>
@@ -1579,7 +1632,6 @@
         });
       });
 
-      // Deload Ratios
       const deloadOptions = [
         { val: 0.65, label: '65%' },
         { val: 0.7, label: '70%' },
@@ -1596,7 +1648,6 @@
         });
       });
 
-      // Ramp Rep Presets
       const rampRepContainer = document.getElementById('rampRepChips');
       rampRepContainer.innerHTML = RAMP_REP_PRESETS.map(p => `
         <button type="button" class="chip-btn ${formState.rampRepId === p.id ? 'selected' : ''}" data-rrep="${p.id}">${p.label}</button>
@@ -1609,7 +1660,6 @@
       });
     }
 
-    // Increment Drumroll (0.5 kg to 5.0 kg in 0.5 kg steps)
     function setupIncrementDrumroll(initialInc) {
       const scroller = document.getElementById('incDrumScroller');
       scroller.innerHTML = '';
@@ -1640,7 +1690,7 @@
       scroller.appendChild(bottomSpacer);
 
       let targetIdx = values.findIndex(v => Math.abs(v - initialInc) < 0.05);
-      if (targetIdx === -1) targetIdx = 1; // 1.0 kg
+      if (targetIdx === -1) targetIdx = 1;
       formState.weeklyInc = values[targetIdx];
 
       const updateActive = () => {
