@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-4week-cycle-v2';
+const CACHE_NAME = 'workout-4week-cycle-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
