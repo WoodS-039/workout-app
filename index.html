@@ -1221,31 +1221,21 @@
     const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕'];
 
     const AVAILABLE_ICONS = [
-      'icon_bench-press.png',
       'icon_chest-01.png',
       'icon_chest-02.png',
       'icon_chest-03.png',
-      'icon_chest-04.png',
-      'icon_dead-lift.png',
       'icon_back-01.png',
       'icon_back-02.png',
       'icon_back-03.png',
-      'icon_back-04.png',
-      'icon_squat.png',
       'icon_leg-01.png',
       'icon_leg-02.png',
       'icon_leg-03.png',
-      'icon_leg-04.png',
       'icon_shoulder-01.png',
       'icon_shoulder-02.png',
       'icon_shoulder-03.png',
-      'icon_shoulder-04.png',
-      'icon_shoulder-05.png',
       'icon_arm-01.png',
       'icon_arm-02.png',
-      'icon_arm-03.png',
-      'icon_arm-04.png',
-      'icon_arm-05.png'
+      'icon_arm-03.png'
     ];
 
     const DEFAULT_ICON_BY_PART = {
@@ -1274,7 +1264,7 @@
         name: 'ベンチプレス',
         bodyPart: '胸',
         type: 'step',
-        icon: 'icon_bench-press.png',
+        icon: 'icon_chest-01.png',
         isDefault: true,
         weeklyInc: 2.5,
         repPresetId: 'big3',
@@ -1286,7 +1276,7 @@
         name: 'デッドリフト',
         bodyPart: '背中',
         type: 'ramp',
-        icon: 'icon_dead-lift.png',
+        icon: 'icon_back-01.png',
         isDefault: true,
         repPresetId: 'standard',
         defaultBaseWeight: 60.0
@@ -1296,7 +1286,7 @@
         name: 'スクワット',
         bodyPart: '脚',
         type: 'ramp',
-        icon: 'icon_squat.png',
+        icon: 'icon_leg-01.png',
         isDefault: true,
         repPresetId: 'standard',
         defaultBaseWeight: 50.0
@@ -1312,19 +1302,19 @@
             const bp = parsed.exercises.find(e => e.id === 'bench_press');
             if (bp) {
               bp.deloadRatio = 0.65;
-              bp.icon = 'icon_bench-press.png';
+              bp.icon = 'icon_chest-01.png';
             }
             const dl = parsed.exercises.find(e => e.id === 'deadlift');
             if (dl) {
-              dl.icon = 'icon_dead-lift.png';
+              dl.icon = 'icon_back-01.png';
             }
             const sq = parsed.exercises.find(e => e.id === 'squat');
             if (sq) {
-              sq.icon = 'icon_squat.png';
+              sq.icon = 'icon_leg-01.png';
             }
             parsed.exercises.forEach(ex => {
               if (!ex.icon) {
-                ex.icon = DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_bench-press.png';
+                ex.icon = DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_chest-01.png';
               }
             });
             return parsed;
@@ -1377,7 +1367,7 @@
 
     // Render Exercise Icon HTML (Custom PNG with graceful fallback)
     function renderExerciseIconHtml(ex, boxSize = 48, svgSize = 22) {
-      const iconFile = ex.icon || DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_bench-press.png';
+      const iconFile = ex.icon || DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_chest-01.png';
       return `
         <div class="exercise-icon-box" style="width:${boxSize}px;height:${boxSize}px;">
           <img src="./${escapeHtml(iconFile)}" alt="${escapeHtml(ex.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
