@@ -173,6 +173,45 @@
       min-width: 0;
     }
 
+    .exercise-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .exercise-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .exercise-icon-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .exercise-icon-fallback.step {
+      background: var(--step-bg);
+      color: var(--step-color);
+    }
+
+    .exercise-icon-fallback.ramp {
+      background: var(--ramp-bg);
+      color: var(--ramp-color);
+    }
+
     .type-icon-box {
       width: 44px;
       height: 44px;
@@ -750,6 +789,68 @@
       color: #ffffff;
     }
 
+    /* Icon Picker Grid */
+    .icon-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 236px;
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .icon-choice-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .icon-choice-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .icon-choice-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .icon-choice-placeholder {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.15;
+      word-break: break-all;
+      padding: 2px;
+    }
+
+    .selected-icon-caption {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 6px;
+    }
+
     .type-cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1027,6 +1128,12 @@
       </div>
 
       <div class="form-group">
+        <label class="form-label">アイコン</label>
+        <div id="iconPickerGrid" class="icon-picker-grid"></div>
+        <div id="selectedIconCaption" class="selected-icon-caption"></div>
+      </div>
+
+      <div class="form-group">
         <label class="form-label">種目タイプ</label>
         <div class="type-cards">
           <button type="button" id="selectStepType" class="type-select-card selected">
@@ -1110,6 +1217,47 @@
 
     const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕'];
 
+    const AVAILABLE_ICONS = [
+      'icon_bench-press.png',
+      'icon_chest-01.png',
+      'icon_chest-02.png',
+      'icon_chest-03.png',
+      'icon_chest-04.png',
+      'icon_chest-05.png',
+      'icon_dead-lift.png',
+      'icon_back-01.png',
+      'icon_back-02.png',
+      'icon_back-03.png',
+      'icon_back-04.png',
+      'icon_back-05.png',
+      'icon_squat.png',
+      'icon_leg-01.png',
+      'icon_leg-02.png',
+      'icon_leg-03.png',
+      'icon_leg-04.png',
+      'icon_leg-05.png',
+      'icon_shoulder-01.png',
+      'icon_shoulder-02.png',
+      'icon_shoulder-03.png',
+      'icon_shoulder-04.png',
+      'icon_shoulder-05.png',
+      'icon_shoulder-06.png',
+      'icon_arm-01.png',
+      'icon_arm-02.png',
+      'icon_arm-03.png',
+      'icon_arm-04.png',
+      'icon_arm-05.png',
+      'icon_arm-06.png'
+    ];
+
+    const DEFAULT_ICON_BY_PART = {
+      '胸': 'icon_chest-01.png',
+      '背中': 'icon_back-01.png',
+      '脚': 'icon_leg-01.png',
+      '肩': 'icon_shoulder-01.png',
+      '腕': 'icon_arm-01.png'
+    };
+
     const STEP_REP_PRESETS = [
       { id: 'big3', label: '8→6→4回 × 5セット', weeks: ['8回 × 5セット', '6回 × 5セット', '4回 × 5セット'], deload: '10回 × 3セット' },
       { id: '10x3', label: '10回 × 3セット固定', weeks: ['10回 × 3セット', '10回 × 3セット', '10回 × 3セット'], deload: '10回 × 2セット' },
@@ -1128,6 +1276,7 @@
         name: 'ベンチプレス',
         bodyPart: '胸',
         type: 'step',
+        icon: 'icon_bench-press.png',
         isDefault: true,
         weeklyInc: 2.5,
         repPresetId: 'big3',
@@ -1139,6 +1288,7 @@
         name: 'デッドリフト',
         bodyPart: '背中',
         type: 'ramp',
+        icon: 'icon_dead-lift.png',
         isDefault: true,
         repPresetId: 'standard',
         defaultBaseWeight: 60.0
@@ -1148,6 +1298,7 @@
         name: 'スクワット',
         bodyPart: '脚',
         type: 'ramp',
+        icon: 'icon_squat.png',
         isDefault: true,
         repPresetId: 'standard',
         defaultBaseWeight: 50.0
@@ -1160,11 +1311,24 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.exercises) && parsed.exercises.length > 0) {
-            // Ensure Bench Press default deloadRatio is updated to 0.65
             const bp = parsed.exercises.find(e => e.id === 'bench_press');
             if (bp) {
               bp.deloadRatio = 0.65;
+              bp.icon = 'icon_bench-press.png';
             }
+            const dl = parsed.exercises.find(e => e.id === 'deadlift');
+            if (dl) {
+              dl.icon = 'icon_dead-lift.png';
+            }
+            const sq = parsed.exercises.find(e => e.id === 'squat');
+            if (sq) {
+              sq.icon = 'icon_squat.png';
+            }
+            parsed.exercises.forEach(ex => {
+              if (!ex.icon) {
+                ex.icon = DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_bench-press.png';
+              }
+            });
             return parsed;
           }
         }
@@ -1182,6 +1346,7 @@
     // Add exercise form temporary state
     let formState = {
       bodyPart: '胸',
+      icon: 'icon_chest-01.png',
       type: 'step',
       weeklyInc: 1.0,
       stepRepId: '10x3',
@@ -1204,12 +1369,25 @@
       return state.cyclesByExercise[exId];
     }
 
-    // SVG Helpers
+    // SVG Helpers (Fallback when image file is not yet uploaded)
     function getTypeSvg(type, size = 22) {
       if (type === 'step') {
         return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4v-4h4v-4h4V6h4"></path></svg>`;
       }
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16L20 7 4 18z"></path></svg>`;
+    }
+
+    // Render Exercise Icon HTML (Custom PNG with graceful fallback)
+    function renderExerciseIconHtml(ex, boxSize = 48, svgSize = 22) {
+      const iconFile = ex.icon || DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_bench-press.png';
+      return `
+        <div class="exercise-icon-box" style="width:${boxSize}px;height:${boxSize}px;">
+          <img src="./${escapeHtml(iconFile)}" alt="${escapeHtml(ex.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="exercise-icon-fallback ${ex.type}" style="display:none;">
+            ${getTypeSvg(ex.type, svgSize)}
+          </div>
+        </div>
+      `;
     }
 
     // Format Date: YYYY-MM-DD -> MM/DD (曜)
@@ -1380,9 +1558,7 @@
           const topHtml = `
             <div class="card-top" data-ex-id="${ex.id}">
               <div class="card-top-left">
-                <div class="type-icon-box ${ex.type}" aria-label="${ex.type === 'step' ? 'ステップアップ' : 'ランプアップ'}">
-                  ${getTypeSvg(ex.type, 22)}
-                </div>
+                ${renderExerciseIconHtml(ex, 48, 22)}
                 <div class="exercise-name">${escapeHtml(ex.name)}</div>
               </div>
               <div class="chevron-circle">
@@ -1488,6 +1664,7 @@
                 exName: ex.name,
                 bodyPart: ex.bodyPart,
                 type: ex.type,
+                icon: ex.icon,
                 cycleNumber: cycle.number,
                 week: w.week,
                 isDeload: Boolean(w.isDeload),
@@ -1509,10 +1686,8 @@
         return;
       }
 
-      // Sort by date descending (newest first)
       entries.sort((a, b) => b.date.localeCompare(a.date));
 
-      // Group by completedDate
       const grouped = [];
       entries.forEach(item => {
         let lastGroup = grouped[grouped.length - 1];
@@ -1537,9 +1712,7 @@
           card.className = 'history-item-card';
           card.innerHTML = `
             <div class="history-item-left">
-              <div class="type-icon-box ${item.type}" style="width:36px;height:36px;border-radius:10px;">
-                ${getTypeSvg(item.type, 18)}
-              </div>
+              ${renderExerciseIconHtml({ name: item.exName, bodyPart: item.bodyPart, type: item.type, icon: item.icon }, 38, 18)}
               <div style="min-width:0;">
                 <div class="history-item-title">
                   <span>${escapeHtml(item.exName)}</span>
@@ -1612,7 +1785,7 @@
       });
     }
 
-    // Anchor scroll helper to today's active workout (or new cycle creator)
+    // Anchor scroll helper
     function anchorToActiveWorkout(ex) {
       const cycles = getCycles(ex.id);
       const nextTarget = findNextWorkout(cycles);
@@ -1871,6 +2044,7 @@
       document.getElementById('newExName').value = '';
       formState = {
         bodyPart: '胸',
+        icon: 'icon_chest-01.png',
         type: 'step',
         weeklyInc: 1.0,
         stepRepId: '10x3',
@@ -1878,8 +2052,33 @@
         rampRepId: 'standard'
       };
       renderFormChips();
+      renderIconPicker();
       updateFormTypeUI();
       setupIncrementDrumroll(1.0);
+    }
+
+    function renderIconPicker() {
+      const grid = document.getElementById('iconPickerGrid');
+      const caption = document.getElementById('selectedIconCaption');
+      grid.innerHTML = AVAILABLE_ICONS.map(iconFile => {
+        const shortLabel = iconFile.replace('icon_', '').replace('.png', '');
+        const isSelected = formState.icon === iconFile;
+        return `
+          <button type="button" class="icon-choice-btn ${isSelected ? 'selected' : ''}" data-icon="${iconFile}" title="${iconFile}">
+            <img src="./${iconFile}" alt="${shortLabel}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+            <span class="icon-choice-placeholder" style="display:none;">${shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+
+      caption.textContent = `選択中：${formState.icon}`;
+
+      grid.querySelectorAll('[data-icon]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.icon = btn.getAttribute('data-icon');
+          renderIconPicker();
+        });
+      });
     }
 
     function renderFormChips() {
@@ -1890,6 +2089,10 @@
       bpContainer.querySelectorAll('[data-bp]').forEach(btn => {
         btn.addEventListener('click', () => {
           formState.bodyPart = btn.getAttribute('data-bp');
+          if (DEFAULT_ICON_BY_PART[formState.bodyPart]) {
+            formState.icon = DEFAULT_ICON_BY_PART[formState.bodyPart];
+            renderIconPicker();
+          }
           renderFormChips();
         });
       });
@@ -2022,6 +2225,7 @@
         id: 'custom_' + Date.now(),
         name,
         bodyPart: formState.bodyPart,
+        icon: formState.icon,
         type: formState.type,
         isDefault: false,
         weeklyInc: formState.weeklyInc,
