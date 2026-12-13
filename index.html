@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="4W-CYCLE" />
+  <meta name="apple-mobile-web-app-title" content="ゴリラジム" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>4W-CYCLE</title>
+  <title>ゴリラジム</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -234,6 +234,13 @@
       border: 1px solid #fde68a;
     }
 
+    .exercise-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
     .exercise-name {
       font-size: 18px;
       font-weight: 700;
@@ -241,6 +248,27 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .equipment-badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .plate-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-left: 4px;
+      white-space: nowrap;
     }
 
     .chevron-circle {
@@ -294,6 +322,13 @@
       font-weight: 600;
       color: var(--text-sub);
       margin-left: 2px;
+    }
+
+    .next-weight .plate-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-left: 5px;
     }
 
     .next-reps {
@@ -652,6 +687,7 @@
     .step-main-row {
       display: flex;
       align-items: baseline;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
@@ -682,18 +718,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 4px;
     }
 
     .ramp-set-num {
       font-size: 12px;
       font-weight: 700;
       color: var(--text-sub);
+      white-space: nowrap;
     }
 
     .ramp-set-val {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text);
+      text-align: right;
     }
 
     .ramp-reps-note {
@@ -1062,7 +1101,7 @@
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <h1 id="headerTitle" class="header-title">4W-CYCLE</h1>
+        <h1 id="headerTitle" class="header-title">ゴリラジム</h1>
       </div>
       <div class="header-right">
         <button id="headerCalendarBtn" class="icon-btn" aria-label="達成履歴カレンダー" title="達成履歴一覧">
@@ -1129,6 +1168,11 @@
       <div class="form-group">
         <label class="form-label">部位</label>
         <div id="bodyPartChips" class="chip-group"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">トレーニング種別</label>
+        <div id="equipmentTypeChips" class="chip-group"></div>
       </div>
 
       <div class="form-group">
@@ -1219,6 +1263,7 @@
     const STORAGE_KEY = 'workout_4week_cycle_app_v3';
 
     const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕'];
+    const EQUIPMENT_TYPES = ['バーベル', 'ダンベル', 'マシン'];
 
     const AVAILABLE_ICONS = [
       'icon_chest-01.png',
@@ -1263,6 +1308,7 @@
         id: 'bench_press',
         name: 'ベンチプレス',
         bodyPart: '胸',
+        equipmentType: 'バーベル',
         type: 'step',
         icon: 'icon_chest-01.png',
         isDefault: true,
@@ -1275,6 +1321,7 @@
         id: 'deadlift',
         name: 'デッドリフト',
         bodyPart: '背中',
+        equipmentType: 'バーベル',
         type: 'ramp',
         icon: 'icon_back-01.png',
         isDefault: true,
@@ -1285,6 +1332,7 @@
         id: 'squat',
         name: 'スクワット',
         bodyPart: '脚',
+        equipmentType: 'バーベル',
         type: 'ramp',
         icon: 'icon_leg-01.png',
         isDefault: true,
@@ -1303,18 +1351,24 @@
             if (bp) {
               bp.deloadRatio = 0.65;
               bp.icon = 'icon_chest-01.png';
+              bp.equipmentType = 'バーベル';
             }
             const dl = parsed.exercises.find(e => e.id === 'deadlift');
             if (dl) {
               dl.icon = 'icon_back-01.png';
+              dl.equipmentType = 'バーベル';
             }
             const sq = parsed.exercises.find(e => e.id === 'squat');
             if (sq) {
               sq.icon = 'icon_leg-01.png';
+              sq.equipmentType = 'バーベル';
             }
             parsed.exercises.forEach(ex => {
               if (!ex.icon) {
                 ex.icon = DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_chest-01.png';
+              }
+              if (!ex.equipmentType || !EQUIPMENT_TYPES.includes(ex.equipmentType)) {
+                ex.equipmentType = 'バーベル';
               }
             });
             return parsed;
@@ -1334,6 +1388,7 @@
     // Add exercise form temporary state
     let formState = {
       bodyPart: '胸',
+      equipmentType: 'バーベル',
       icon: 'icon_chest-01.png',
       type: 'step',
       weeklyInc: 1.0,
@@ -1355,6 +1410,19 @@
         state.cyclesByExercise[exId] = [];
       }
       return state.cyclesByExercise[exId];
+    }
+
+    // Format number cleanly (e.g., 25.0 -> "25", 22.5 -> "22.5")
+    function formatNum(num) {
+      const rounded = Math.round(num * 100) / 100;
+      return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+    }
+
+    // Barbell single-side plate calculation: (weight - 20) / 2
+    function getBarbellSidePlateHtml(ex, weight) {
+      if (!ex || ex.equipmentType !== 'バーベル') return '';
+      const side = Math.max(0, (Number(weight) - 20) / 2);
+      return `<span class="plate-note">(片側 ${formatNum(side)}kg)</span>`;
     }
 
     // SVG Helpers (Fallback when image file is not yet uploaded)
@@ -1483,7 +1551,7 @@
       infoBtn.classList.add('hidden');
 
       if (view === 'home') {
-        titleEl.textContent = '4W-CYCLE';
+        titleEl.textContent = 'ゴリラジム';
         homeView.classList.remove('hidden');
         calendarBtn.classList.remove('hidden');
         renderHome();
@@ -1539,6 +1607,7 @@
         list.forEach(ex => {
           const cycles = getCycles(ex.id);
           const nextTarget = findNextWorkout(cycles);
+          const equipLabel = ex.equipmentType || 'バーベル';
 
           const card = document.createElement('div');
           card.className = 'exercise-card';
@@ -1547,7 +1616,10 @@
             <div class="card-top" data-ex-id="${ex.id}">
               <div class="card-top-left">
                 ${renderExerciseIconHtml(ex, 48, 22)}
-                <div class="exercise-name">${escapeHtml(ex.name)}</div>
+                <div class="exercise-title-group">
+                  <div class="exercise-name">${escapeHtml(ex.name)}</div>
+                  <span class="equipment-badge">${escapeHtml(equipLabel)}</span>
+                </div>
               </div>
               <div class="chevron-circle">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1561,11 +1633,12 @@
           if (nextTarget) {
             const w = nextTarget.weekObj;
             if (ex.type === 'step') {
+              const plateHtml = getBarbellSidePlateHtml(ex, w.weight);
               bottomHtml = `
                 <div class="next-box">
                   <div class="next-badge">次回：第${nextTarget.cycleNumber}サイクル ${w.week}週目${w.isDeload ? '（ディロード）' : ''}</div>
                   <div class="next-detail">
-                    <div class="next-weight">${w.weight}<small>kg</small></div>
+                    <div class="next-weight">${w.weight}<small>kg</small>${plateHtml}</div>
                     <div class="next-reps">${escapeHtml(w.repsText)}</div>
                   </div>
                   <button class="complete-action-btn" data-quick-complete="${ex.id}" data-c-idx="${nextTarget.cycleIndex}" data-w-idx="${nextTarget.weekIndex}">
@@ -1574,7 +1647,10 @@
                 </div>
               `;
             } else {
-              const pills = w.sets.map((s, idx) => `<span class="ramp-mini-pill">${idx + 1}st: ${s}kg</span>`).join('');
+              const pills = w.sets.map((s, idx) => {
+                const plateHtml = getBarbellSidePlateHtml(ex, s);
+                return `<span class="ramp-mini-pill">${idx + 1}st: ${s}kg${plateHtml}</span>`;
+              }).join('');
               bottomHtml = `
                 <div class="next-box">
                   <div class="next-badge">次回：第${nextTarget.cycleNumber}サイクル ${w.week}週目${w.isDeload ? '（ディロード）' : ''}</div>
@@ -1646,17 +1722,24 @@
         cycles.forEach(cycle => {
           cycle.weeks.forEach(w => {
             if (w.completedDate) {
+              let weightHtml = '';
+              if (ex.type === 'step') {
+                weightHtml = `${w.weight}kg${getBarbellSidePlateHtml(ex, w.weight)}`;
+              } else {
+                weightHtml = w.sets.map(s => `${s}kg${getBarbellSidePlateHtml(ex, s)}`).join(' → ');
+              }
               entries.push({
                 date: w.completedDate,
                 exId: ex.id,
                 exName: ex.name,
                 bodyPart: ex.bodyPart,
+                equipmentType: ex.equipmentType || 'バーベル',
                 type: ex.type,
                 icon: ex.icon,
                 cycleNumber: cycle.number,
                 week: w.week,
                 isDeload: Boolean(w.isDeload),
-                weightText: ex.type === 'step' ? `${w.weight}kg` : `${w.sets.join('→')}kg`,
+                weightHtml,
                 repsText: w.repsText
               });
             }
@@ -1705,13 +1788,14 @@
                 <div class="history-item-title">
                   <span>${escapeHtml(item.exName)}</span>
                   <span class="history-part-pill">${escapeHtml(item.bodyPart)}</span>
+                  <span class="history-part-pill">${escapeHtml(item.equipmentType)}</span>
                 </div>
                 <div class="history-item-sub">
                   第${item.cycleNumber}サイクル ${item.week}週目${item.isDeload ? '（ディロード）' : ''} ・ ${escapeHtml(item.repsText)}
                 </div>
               </div>
             </div>
-            <div class="history-item-weight">${escapeHtml(item.weightText)}</div>
+            <div class="history-item-weight">${item.weightHtml}</div>
           `;
           card.addEventListener('click', () => {
             showView('detail', item.exId);
@@ -1723,7 +1807,7 @@
       });
     }
 
-    // Weight Drumroll Setup
+    // Weight Drumroll Setup (unchanged)
     let selectedBaseWeight = 40.0;
 
     function setupWeightDrumroll(initialWeight) {
@@ -1918,19 +2002,23 @@
 
           let contentHtml = '';
           if (ex.type === 'step') {
+            const plateHtml = getBarbellSidePlateHtml(ex, w.weight);
             contentHtml = `
               <div class="step-main-row">
-                <div class="step-weight">${w.weight}<span style="font-size:14px;font-weight:600;margin-left:2px;">kg</span></div>
+                <div class="step-weight">${w.weight}<span style="font-size:14px;font-weight:600;margin-left:2px;">kg</span>${plateHtml}</div>
                 <div class="step-reps">${escapeHtml(w.repsText)}</div>
               </div>
             `;
           } else {
-            const setsHtml = w.sets.map((val, idx) => `
-              <div class="ramp-set-item">
-                <span class="ramp-set-num">${idx + 1}セット目</span>
-                <span class="ramp-set-val">${val} kg</span>
-              </div>
-            `).join('');
+            const setsHtml = w.sets.map((val, idx) => {
+              const plateHtml = getBarbellSidePlateHtml(ex, val);
+              return `
+                <div class="ramp-set-item">
+                  <span class="ramp-set-num">${idx + 1}セット目</span>
+                  <span class="ramp-set-val">${val} kg${plateHtml}</span>
+                </div>
+              `;
+            }).join('');
             contentHtml = `
               <div class="ramp-grid">${setsHtml}</div>
               <div class="ramp-reps-note">${escapeHtml(w.repsText)}</div>
@@ -2032,6 +2120,7 @@
       document.getElementById('newExName').value = '';
       formState = {
         bodyPart: '胸',
+        equipmentType: 'バーベル',
         icon: 'icon_chest-01.png',
         type: 'step',
         weeklyInc: 1.0,
@@ -2078,6 +2167,17 @@
             formState.icon = DEFAULT_ICON_BY_PART[formState.bodyPart];
             renderIconPicker();
           }
+          renderFormChips();
+        });
+      });
+
+      const eqContainer = document.getElementById('equipmentTypeChips');
+      eqContainer.innerHTML = EQUIPMENT_TYPES.map(eq => `
+        <button type="button" class="chip-btn ${formState.equipmentType === eq ? 'selected' : ''}" data-eq="${eq}">${eq}</button>
+      `).join('');
+      eqContainer.querySelectorAll('[data-eq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.equipmentType = btn.getAttribute('data-eq');
           renderFormChips();
         });
       });
@@ -2210,6 +2310,7 @@
         id: 'custom_' + Date.now(),
         name,
         bodyPart: formState.bodyPart,
+        equipmentType: formState.equipmentType,
         icon: formState.icon,
         type: formState.type,
         isDefault: false,
@@ -2231,19 +2332,22 @@
     document.getElementById('headerInfoBtn').addEventListener('click', () => {
       const ex = getExercise(activeExerciseId);
       if (!ex) return;
+      const equipNote = ex.equipmentType === 'バーベル'
+        ? '<br><br>※バーベル種目のため、重量の横に片側プレート重量（(重量 - 20kg) ÷ 2）を表示しています。'
+        : '';
       if (ex.type === 'step') {
         const inc = Number(ex.weeklyInc || 2.5);
         const pct = Math.round((ex.deloadRatio || 0.65) * 100);
         openModal({
-          title: `${ex.name}（ステップアップ式）`,
-          body: `基準重量 W に対し、毎週 +${inc.toFixed(1)}kg ずつ負荷を上げていきます。<br><br>・1週目：W<br>・2週目：W + ${inc.toFixed(1)}kg<br>・3週目：W + ${(inc * 2).toFixed(1)}kg<br>・4週目（ディロード）：W の ${pct}%`,
+          title: `${ex.name}（${ex.equipmentType || 'バーベル'}・ステップアップ式）`,
+          body: `基準重量 W に対し、毎週 +${inc.toFixed(1)}kg ずつ負荷を上げていきます。<br><br>・1週目：W<br>・2週目：W + ${inc.toFixed(1)}kg<br>・3週目：W + ${(inc * 2).toFixed(1)}kg<br>・4週目（ディロード）：W の ${pct}%${equipNote}`,
           confirmText: '閉じる',
           danger: false
         });
       } else {
         openModal({
-          title: `${ex.name}（ランプアップ式）`,
-          body: `基準重量 W に対し、1回のトレーニング内で4段階に負荷を高めます（整数に四捨五入）。<br><br>・1週目：1.0W / 1.2W / 1.4W / 1.6W<br>・2週目：1.1W / 1.3W / 1.5W / 1.7W<br>・3週目：1.2W / 1.4W / 1.6W / 1.8W<br>・4週目（ディロード）：1.0W × 3セット`,
+          title: `${ex.name}（${ex.equipmentType || 'バーベル'}・ランプアップ式）`,
+          body: `基準重量 W に対し、1回のトレーニング内で4段階に負荷を高めます（整数に四捨五入）。<br><br>・1週目：1.0W / 1.2W / 1.4W / 1.6W<br>・2週目：1.1W / 1.3W / 1.5W / 1.7W<br>・3週目：1.2W / 1.4W / 1.6W / 1.8W<br>・4週目（ディロード）：1.0W × 3セット${equipNote}`,
           confirmText: '閉じる',
           danger: false
         });

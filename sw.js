@@ -1,4 +1,4 @@
-const CACHE_NAME = '4w-cycle-pwa-v8';
+const CACHE_NAME = 'gorilla-gym-pwa-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
