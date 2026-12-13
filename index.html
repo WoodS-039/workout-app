@@ -855,12 +855,6 @@
       padding: 2px;
     }
 
-    .selected-icon-caption {
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-top: 6px;
-    }
-
     .type-cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1140,7 +1134,6 @@
       <div class="form-group">
         <label class="form-label">アイコン</label>
         <div id="iconPickerGrid" class="icon-picker-grid"></div>
-        <div id="selectedIconCaption" class="selected-icon-caption"></div>
       </div>
 
       <div class="form-group">
@@ -1252,8 +1245,7 @@
       'icon_arm-02.png',
       'icon_arm-03.png',
       'icon_arm-04.png',
-      'icon_arm-05.png',
-
+      'icon_arm-05.png'
     ];
 
     const DEFAULT_ICON_BY_PART = {
@@ -2065,7 +2057,6 @@
 
     function renderIconPicker() {
       const grid = document.getElementById('iconPickerGrid');
-      const caption = document.getElementById('selectedIconCaption');
       grid.innerHTML = AVAILABLE_ICONS.map(iconFile => {
         const shortLabel = iconFile.replace('icon_', '').replace('.png', '');
         const isSelected = formState.icon === iconFile;
@@ -2076,8 +2067,6 @@
           </button>
         `;
       }).join('');
-
-      caption.textContent = `選択中：${formState.icon}`;
 
       grid.querySelectorAll('[data-icon]').forEach(btn => {
         btn.addEventListener('click', () => {
