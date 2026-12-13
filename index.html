@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="4週サイクル" />
+  <meta name="apple-mobile-web-app-title" content="4W-CYCLE" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>筋トレ 4週間サイクル管理</title>
+  <title>4W-CYCLE</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -83,6 +83,13 @@
       min-width: 0;
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .icon-btn {
       width: 38px;
       height: 38px;
@@ -104,8 +111,9 @@
     }
 
     .header-title {
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -116,12 +124,6 @@
       max-width: 540px;
       margin: 0 auto;
       padding: 16px;
-    }
-
-    .lead-text {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-bottom: 16px;
     }
 
     /* Body Part Group */
@@ -138,15 +140,6 @@
       color: var(--text-sub);
       padding: 0 4px 8px;
       letter-spacing: 0.03em;
-    }
-
-    .part-count {
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--border);
-      color: var(--text-sub);
-      padding: 1px 7px;
-      border-radius: 999px;
     }
 
     .exercise-list {
@@ -792,6 +785,95 @@
       line-height: 1.35;
     }
 
+    /* Calendar History View */
+    .history-date-group {
+      margin-bottom: 18px;
+    }
+
+    .history-date-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      padding: 0 4px 8px;
+    }
+
+    .history-date-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .history-item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .history-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .history-item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .history-part-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-sub);
+      color: var(--text-sub);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .history-item-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .history-item-weight {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--success);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .empty-history-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -875,9 +957,17 @@
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <h1 id="headerTitle" class="header-title">筋トレ 4週間サイクル管理</h1>
+        <h1 id="headerTitle" class="header-title">4W-CYCLE</h1>
       </div>
-      <div id="headerRight">
+      <div class="header-right">
+        <button id="headerCalendarBtn" class="icon-btn" aria-label="達成履歴カレンダー" title="達成履歴一覧">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </button>
         <button id="headerInfoBtn" class="icon-btn hidden" aria-label="計算ルールの確認">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
@@ -891,7 +981,6 @@
 
   <!-- VIEW 1: HOME -->
   <main id="homeView" class="container">
-    <p class="lead-text">部位ごとの4週間サイクル管理を行います。</p>
     <div id="groupedExercisesContainer"></div>
     <button id="openAddExerciseBtn" class="add-exercise-btn">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
@@ -995,6 +1084,11 @@
     </div>
   </main>
 
+  <!-- VIEW 4: CALENDAR HISTORY -->
+  <main id="calendarView" class="container hidden">
+    <div id="calendarHistoryContainer"></div>
+  </main>
+
   <!-- MODAL -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal-card">
@@ -1014,7 +1108,7 @@
 
     const STORAGE_KEY = 'workout_4week_cycle_app_v3';
 
-    const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕', '体幹'];
+    const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕'];
 
     const STEP_REP_PRESETS = [
       { id: 'big3', label: '8→6→4回 × 5セット', weeks: ['8回 × 5セット', '6回 × 5セット', '4回 × 5セット'], deload: '10回 × 3セット' },
@@ -1037,7 +1131,7 @@
         isDefault: true,
         weeklyInc: 2.5,
         repPresetId: 'big3',
-        deloadRatio: 0.7,
+        deloadRatio: 0.65,
         defaultBaseWeight: 60.0
       },
       {
@@ -1066,6 +1160,11 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.exercises) && parsed.exercises.length > 0) {
+            // Ensure Bench Press default deloadRatio is updated to 0.65
+            const bp = parsed.exercises.find(e => e.id === 'bench_press');
+            if (bp) {
+              bp.deloadRatio = 0.65;
+            }
             return parsed;
           }
         }
@@ -1077,7 +1176,7 @@
     }
 
     let state = loadState();
-    let currentView = 'home'; // 'home' | 'detail' | 'add'
+    let currentView = 'home'; // 'home' | 'detail' | 'add' | 'calendar'
     let activeExerciseId = null;
 
     // Add exercise form temporary state
@@ -1086,7 +1185,7 @@
       type: 'step',
       weeklyInc: 1.0,
       stepRepId: '10x3',
-      deloadRatio: 0.7,
+      deloadRatio: 0.65,
       rampRepId: 'standard'
     };
 
@@ -1125,6 +1224,16 @@
       return `${mm}/${dd} (${days[d.getDay()]})`;
     }
 
+    // Format Full Date: YYYY-MM-DD -> YYYY年MM月DD日 (曜)
+    function formatFullJapaneseDate(isoStr) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      return `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日 (${days[d.getDay()]})`;
+    }
+
     function getTodayIso() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1150,7 +1259,7 @@
       if (ex.type === 'step') {
         const inc = Number(ex.weeklyInc || 2.5);
         const preset = STEP_REP_PRESETS.find(p => p.id === ex.repPresetId) || STEP_REP_PRESETS[0];
-        const deloadRatio = Number(ex.deloadRatio || 0.7);
+        const deloadRatio = Number(ex.deloadRatio || 0.65);
         const w1 = baseWeight;
         const w2 = Math.round((baseWeight + inc) * 10) / 10;
         const w3 = Math.round((baseWeight + inc * 2) * 10) / 10;
@@ -1193,19 +1302,24 @@
       const homeView = document.getElementById('homeView');
       const detailView = document.getElementById('detailView');
       const addView = document.getElementById('addExerciseView');
+      const calendarView = document.getElementById('calendarView');
       const backBtn = document.getElementById('headerBackBtn');
+      const calendarBtn = document.getElementById('headerCalendarBtn');
       const infoBtn = document.getElementById('headerInfoBtn');
       const titleEl = document.getElementById('headerTitle');
 
       homeView.classList.add('hidden');
       detailView.classList.add('hidden');
       addView.classList.add('hidden');
+      calendarView.classList.add('hidden');
       backBtn.classList.add('hidden');
+      calendarBtn.classList.add('hidden');
       infoBtn.classList.add('hidden');
 
       if (view === 'home') {
-        titleEl.textContent = '筋トレ 4週間サイクル管理';
+        titleEl.textContent = '4W-CYCLE';
         homeView.classList.remove('hidden');
+        calendarBtn.classList.remove('hidden');
         renderHome();
         window.scrollTo(0, 0);
       } else if (view === 'detail') {
@@ -1221,6 +1335,12 @@
         backBtn.classList.remove('hidden');
         addView.classList.remove('hidden');
         initAddExerciseForm();
+        window.scrollTo(0, 0);
+      } else if (view === 'calendar') {
+        titleEl.textContent = '達成履歴（日付順）';
+        backBtn.classList.remove('hidden');
+        calendarView.classList.remove('hidden');
+        renderCalendarHistory();
         window.scrollTo(0, 0);
       }
     }
@@ -1244,7 +1364,7 @@
 
         const heading = document.createElement('div');
         heading.className = 'part-heading';
-        heading.innerHTML = `<span>${part}</span><span class="part-count">${list.length}</span>`;
+        heading.innerHTML = `<span>${part}</span>`;
         section.appendChild(heading);
 
         const cardsWrap = document.createElement('div');
@@ -1348,6 +1468,97 @@
             renderHome();
           }
         });
+      });
+    }
+
+    // Render Calendar History View (Chronological list of completed workouts)
+    function renderCalendarHistory() {
+      const container = document.getElementById('calendarHistoryContainer');
+      container.innerHTML = '';
+
+      const entries = [];
+      state.exercises.forEach(ex => {
+        const cycles = getCycles(ex.id);
+        cycles.forEach(cycle => {
+          cycle.weeks.forEach(w => {
+            if (w.completedDate) {
+              entries.push({
+                date: w.completedDate,
+                exId: ex.id,
+                exName: ex.name,
+                bodyPart: ex.bodyPart,
+                type: ex.type,
+                cycleNumber: cycle.number,
+                week: w.week,
+                isDeload: Boolean(w.isDeload),
+                weightText: ex.type === 'step' ? `${w.weight}kg` : `${w.sets.join('→')}kg`,
+                repsText: w.repsText
+              });
+            }
+          });
+        });
+      });
+
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="empty-history-box">
+            まだ達成した種目の記録がありません。<br>
+            トレーニング完了後にこちらへ日付順に表示されます。
+          </div>
+        `;
+        return;
+      }
+
+      // Sort by date descending (newest first)
+      entries.sort((a, b) => b.date.localeCompare(a.date));
+
+      // Group by completedDate
+      const grouped = [];
+      entries.forEach(item => {
+        let lastGroup = grouped[grouped.length - 1];
+        if (!lastGroup || lastGroup.date !== item.date) {
+          lastGroup = { date: item.date, items: [] };
+          grouped.push(lastGroup);
+        }
+        lastGroup.items.push(item);
+      });
+
+      grouped.forEach(group => {
+        const section = document.createElement('section');
+        section.className = 'history-date-group';
+
+        const dateHeader = document.createElement('div');
+        dateHeader.className = 'history-date-header';
+        dateHeader.innerHTML = `<span class="history-date-badge">${formatFullJapaneseDate(group.date)}</span>`;
+        section.appendChild(dateHeader);
+
+        group.items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'history-item-card';
+          card.innerHTML = `
+            <div class="history-item-left">
+              <div class="type-icon-box ${item.type}" style="width:36px;height:36px;border-radius:10px;">
+                ${getTypeSvg(item.type, 18)}
+              </div>
+              <div style="min-width:0;">
+                <div class="history-item-title">
+                  <span>${escapeHtml(item.exName)}</span>
+                  <span class="history-part-pill">${escapeHtml(item.bodyPart)}</span>
+                </div>
+                <div class="history-item-sub">
+                  第${item.cycleNumber}サイクル ${item.week}週目${item.isDeload ? '（ディロード）' : ''} ・ ${escapeHtml(item.repsText)}
+                </div>
+              </div>
+            </div>
+            <div class="history-item-weight">${escapeHtml(item.weightText)}</div>
+          `;
+          card.addEventListener('click', () => {
+            showView('detail', item.exId);
+          });
+          section.appendChild(card);
+        });
+
+        container.appendChild(section);
       });
     }
 
@@ -1459,7 +1670,6 @@
       const cycles = getCycles(ex.id);
       const nextTarget = findNextWorkout(cycles);
 
-      // Render in chronological order: 第1サイクル -> 第2サイクル -> 第3サイクル...
       cycles.forEach((cycle, cIdx) => {
         const allDone = cycle.weeks.every(w => Boolean(w.completedDate));
         if (typeof cycle.collapsed === 'undefined') {
@@ -1496,14 +1706,12 @@
           </div>
         `;
 
-        // Toggle accordion on header click
         header.addEventListener('click', () => {
           cycle.collapsed = !cycle.collapsed;
           saveState();
           renderCyclesList(ex);
         });
 
-        // Delete cycle button click
         const delCycleBtn = header.querySelector('[data-delete-cycle]');
         delCycleBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1514,7 +1722,6 @@
             danger: true,
             onConfirm: () => {
               cycles.splice(cIdx, 1);
-              // Re-number remaining cycles cleanly
               cycles.forEach((c, idx) => {
                 c.number = idx + 1;
               });
@@ -1667,7 +1874,7 @@
         type: 'step',
         weeklyInc: 1.0,
         stepRepId: '10x3',
-        deloadRatio: 0.7,
+        deloadRatio: 0.65,
         rampRepId: 'standard'
       };
       renderFormChips();
@@ -1701,6 +1908,7 @@
       const deloadOptions = [
         { val: 0.65, label: '65%' },
         { val: 0.7, label: '70%' },
+        { val: 0.75, label: '75%' },
         { val: 0.8, label: '80%' }
       ];
       const deloadContainer = document.getElementById('deloadChips');
@@ -1829,13 +2037,14 @@
 
     // Header Buttons
     document.getElementById('openAddExerciseBtn').addEventListener('click', () => showView('add'));
+    document.getElementById('headerCalendarBtn').addEventListener('click', () => showView('calendar'));
     document.getElementById('headerBackBtn').addEventListener('click', () => showView('home'));
     document.getElementById('headerInfoBtn').addEventListener('click', () => {
       const ex = getExercise(activeExerciseId);
       if (!ex) return;
       if (ex.type === 'step') {
         const inc = Number(ex.weeklyInc || 2.5);
-        const pct = Math.round((ex.deloadRatio || 0.7) * 100);
+        const pct = Math.round((ex.deloadRatio || 0.65) * 100);
         openModal({
           title: `${ex.name}（ステップアップ式）`,
           body: `基準重量 W に対し、毎週 +${inc.toFixed(1)}kg ずつ負荷を上げていきます。<br><br>・1週目：W<br>・2週目：W + ${inc.toFixed(1)}kg<br>・3週目：W + ${(inc * 2).toFixed(1)}kg<br>・4週目（ディロード）：W の ${pct}%`,

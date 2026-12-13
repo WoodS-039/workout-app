@@ -1,6 +1,6 @@
 {
-  "name": "筋トレ 4週間サイクル管理",
-  "short_name": "4週サイクル",
+  "name": "4W-CYCLE",
+  "short_name": "4W-CYCLE",
   "description": "ステップアップ・ランプアップ対応の筋トレ4週間サイクル管理PWAアプリ",
   "start_url": "./index.html",
   "scope": "./",
