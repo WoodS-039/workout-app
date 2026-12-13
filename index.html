@@ -710,29 +710,53 @@
       margin-top: 4px;
     }
 
+    .week-card {
+      min-width: 0;
+      overflow: hidden;
+    }
+
     .ramp-set-item {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 10px;
+      padding: 9px 11px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
     }
 
     .ramp-set-num {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-sub);
       white-space: nowrap;
+      line-height: 1.2;
     }
 
     .ramp-set-val {
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--text);
-      text-align: right;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .ramp-set-val small {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .ramp-set-plate {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .ramp-reps-note {
@@ -1726,7 +1750,8 @@
               if (ex.type === 'step') {
                 weightHtml = `${w.weight}kg${getBarbellSidePlateHtml(ex, w.weight)}`;
               } else {
-                weightHtml = w.sets.map(s => `${s}kg${getBarbellSidePlateHtml(ex, s)}`).join(' → ');
+                const maxW = Math.max(...w.sets);
+                weightHtml = `${w.sets.join('→')}kg${getBarbellSidePlateHtml(ex, maxW)}`;
               }
               entries.push({
                 date: w.completedDate,
@@ -2011,11 +2036,16 @@
             `;
           } else {
             const setsHtml = w.sets.map((val, idx) => {
-              const plateHtml = getBarbellSidePlateHtml(ex, val);
+              const isBarbell = ex.equipmentType === 'バーベル';
+              const side = isBarbell ? Math.max(0, (Number(val) - 20) / 2) : 0;
+              const plateLine = isBarbell
+                ? `<span class="ramp-set-plate">片側 ${formatNum(side)}kg</span>`
+                : '';
               return `
                 <div class="ramp-set-item">
                   <span class="ramp-set-num">${idx + 1}セット目</span>
-                  <span class="ramp-set-val">${val} kg${plateHtml}</span>
+                  <span class="ramp-set-val">${val}<small>kg</small></span>
+                  ${plateLine}
                 </div>
               `;
             }).join('');
