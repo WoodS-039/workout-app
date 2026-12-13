@@ -1,4 +1,4 @@
-const CACHE_NAME = '4w-cycle-pwa-v5';
+const CACHE_NAME = '4w-cycle-pwa-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
