@@ -338,20 +338,54 @@
     }
 
     .ramp-mini-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
       margin-bottom: 10px;
     }
 
     .ramp-mini-pill {
-      font-size: 12px;
-      font-weight: 700;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 8px;
+      border-radius: 9px;
+      padding: 7px 9px;
       color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .ramp-mini-set {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+
+    .ramp-mini-weight {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .ramp-mini-weight small {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-left: 1px;
+    }
+
+    .ramp-mini-plate {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .complete-action-btn {
@@ -1672,8 +1706,18 @@
               `;
             } else {
               const pills = w.sets.map((s, idx) => {
-                const plateHtml = getBarbellSidePlateHtml(ex, s);
-                return `<span class="ramp-mini-pill">${idx + 1}st: ${s}kg${plateHtml}</span>`;
+                const isBarbell = ex.equipmentType === 'バーベル';
+                const side = isBarbell ? Math.max(0, (Number(s) - 20) / 2) : 0;
+                const plateLine = isBarbell
+                  ? `<span class="ramp-mini-plate">片側 ${formatNum(side)}kg</span>`
+                  : '';
+                return `
+                  <div class="ramp-mini-pill">
+                    <span class="ramp-mini-set">${idx + 1}セット目</span>
+                    <span class="ramp-mini-weight">${s}<small>kg</small></span>
+                    ${plateLine}
+                  </div>
+                `;
               }).join('');
               bottomHtml = `
                 <div class="next-box">
