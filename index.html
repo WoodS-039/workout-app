@@ -263,11 +263,19 @@
       border-radius: 6px;
     }
 
+    .weight-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+
     .plate-note {
+      display: block;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-sub);
-      margin-left: 4px;
+      margin-top: 2px;
       white-space: nowrap;
     }
 
@@ -328,7 +336,7 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--text-sub);
-      margin-left: 5px;
+      margin-top: 2px;
     }
 
     .next-reps {
@@ -368,11 +376,11 @@
 
     .ramp-mini-right {
       display: flex;
-      align-items: baseline;
-      justify-content: flex-end;
-      gap: 3px;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1px;
       min-width: 0;
-      flex-wrap: wrap;
     }
 
     .ramp-mini-weight {
@@ -781,11 +789,11 @@
 
     .ramp-set-right {
       display: flex;
-      align-items: baseline;
-      justify-content: flex-end;
-      gap: 4px;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1px;
       min-width: 0;
-      flex-wrap: wrap;
     }
 
     .ramp-set-val {
@@ -1072,26 +1080,7 @@
       line-height: 1.3;
     }
 
-    .history-equip-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 1px;
-    }
 
-    .history-equip-pill {
-      display: inline-flex;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--surface-sub);
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      padding: 1px 7px;
-      border-radius: 6px;
-      line-height: 1.3;
-    }
 
     .history-item-weight {
       font-size: 15px;
@@ -1737,7 +1726,7 @@
                 <div class="next-box">
                   <div class="next-badge">次回：第${nextTarget.cycleNumber}サイクル ${w.week}週目${w.isDeload ? '（ディロード）' : ''}</div>
                   <div class="next-detail">
-                    <div class="next-weight">${w.weight}<small>kg</small>${plateHtml}</div>
+                    <div class="next-weight weight-stack"><span>${w.weight}<small>kg</small></span>${plateHtml}</div>
                     <div class="next-reps">${escapeHtml(w.repsText)}</div>
                   </div>
                   <button class="complete-action-btn" data-quick-complete="${ex.id}" data-c-idx="${nextTarget.cycleIndex}" data-w-idx="${nextTarget.weekIndex}">
@@ -1835,10 +1824,9 @@
             if (w.completedDate) {
               let weightHtml = '';
               if (ex.type === 'step') {
-                weightHtml = `${w.weight}kg${getBarbellSidePlateHtml(ex, w.weight)}`;
+                weightHtml = `${w.weight}kg`;
               } else {
-                const maxW = Math.max(...w.sets);
-                weightHtml = `${w.sets.join('→')}kg${getBarbellSidePlateHtml(ex, maxW)}`;
+                weightHtml = `${w.sets.join('→')}kg`;
               }
               entries.push({
                 date: w.completedDate,
@@ -1899,9 +1887,6 @@
               <div class="history-item-title">
                 <span class="history-part-prefix">${escapeHtml(item.bodyPart)}</span>
                 <span>${escapeHtml(item.exName)}</span>
-              </div>
-              <div class="history-equip-row">
-                <span class="history-equip-pill">${escapeHtml(item.equipmentType)}</span>
               </div>
               <div class="history-item-weight">${item.weightHtml}</div>
               <div class="history-item-sub">
@@ -2117,7 +2102,7 @@
             const plateHtml = getBarbellSidePlateHtml(ex, w.weight);
             contentHtml = `
               <div class="step-main-row">
-                <div class="step-weight">${w.weight}<span style="font-size:14px;font-weight:600;margin-left:2px;">kg</span>${plateHtml}</div>
+                <div class="step-weight weight-stack"><span>${w.weight}<span style="font-size:14px;font-weight:600;margin-left:2px;">kg</span></span>${plateHtml}</div>
                 <div class="step-reps">${escapeHtml(w.repsText)}</div>
               </div>
             `;
