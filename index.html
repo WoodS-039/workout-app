@@ -1072,35 +1072,25 @@
       line-height: 1.3;
     }
 
+    .history-equip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 1px;
+    }
+
     .history-equip-pill {
+      display: inline-flex;
+      align-items: center;
       font-size: 11px;
       font-weight: 700;
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fde68a;
+      background: var(--surface-sub);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
       padding: 1px 7px;
       border-radius: 6px;
       line-height: 1.3;
-    }
-
-    .history-type-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 6px;
-      line-height: 1.3;
-    }
-
-    .history-type-pill.step {
-      background: #ffe4e6;
-      color: #be123c;
-      border: 1px solid #fecdd3;
-    }
-
-    .history-type-pill.ramp {
-      background: #d1fae5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
     }
 
     .history-item-weight {
@@ -1108,7 +1098,7 @@
       font-weight: 800;
       color: var(--success);
       line-height: 1.35;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .history-item-sub {
@@ -1531,7 +1521,7 @@
     function getBarbellSidePlateHtml(ex, weight) {
       if (!ex || ex.equipmentType !== 'バーベル') return '';
       const side = Math.max(0, (Number(weight) - 20) / 2);
-      return `<span class="plate-note">(片側 ${formatNum(side)}kg)</span>`;
+      return `<span class="plate-note">${formatNum(side)}kg</span>`;
     }
 
     // SVG Helpers (Fallback when image file is not yet uploaded)
@@ -1760,7 +1750,7 @@
                 const isBarbell = ex.equipmentType === 'バーベル';
                 const side = isBarbell ? Math.max(0, (Number(s) - 20) / 2) : 0;
                 const plateLine = isBarbell
-                  ? `<span class="ramp-mini-plate">(片側 ${formatNum(side)}kg)</span>`
+                  ? `<span class="ramp-mini-plate">${formatNum(side)}kg</span>`
                   : '';
                 return `
                   <div class="ramp-mini-pill">
@@ -1901,7 +1891,6 @@
         section.appendChild(dateHeader);
 
         group.items.forEach(item => {
-          const typeLabel = item.type === 'step' ? 'ステップ' : 'ランプ';
           const card = document.createElement('div');
           card.className = 'history-item-card';
           card.innerHTML = `
@@ -1910,8 +1899,9 @@
               <div class="history-item-title">
                 <span class="history-part-prefix">${escapeHtml(item.bodyPart)}</span>
                 <span>${escapeHtml(item.exName)}</span>
+              </div>
+              <div class="history-equip-row">
                 <span class="history-equip-pill">${escapeHtml(item.equipmentType)}</span>
-                <span class="history-type-pill ${item.type}">${typeLabel}</span>
               </div>
               <div class="history-item-weight">${item.weightHtml}</div>
               <div class="history-item-sub">
@@ -2136,7 +2126,7 @@
               const isBarbell = ex.equipmentType === 'バーベル';
               const side = isBarbell ? Math.max(0, (Number(val) - 20) / 2) : 0;
               const plateLine = isBarbell
-                ? `<span class="ramp-set-plate">(片側 ${formatNum(side)}kg)</span>`
+                ? `<span class="ramp-set-plate">${formatNum(side)}kg</span>`
                 : '';
               return `
                 <div class="ramp-set-item">

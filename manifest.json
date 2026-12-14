@@ -1,12 +1,12 @@
 {
-  "name": "ゴリラジム",
+  "name": "ゴリラジム - 4週間サイクル筋トレ管理",
   "short_name": "ゴリラジム",
-  "description": "ステップアップ・ランプアップ対応の筋トレ4週間サイクル管理PWAアプリ",
+  "description": "4週間サイクルで重量・セットを自動計算する筋トレ記録アプリ",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f8fafc",
+  "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
     {
