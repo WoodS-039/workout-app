@@ -381,6 +381,66 @@
       padding: 2px 8px;
       border-radius: 6px;
     }
+.form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sub-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .unit-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .unit-input-wrap .text-input {
+      padding-right: 42px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .unit-tag {
+      position: absolute;
+      right: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    .detail-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--part-text);
+      background: #ffffff;
+      border: 1.5px solid var(--part-color);
+      border-radius: 999px;
+      padding: 4px 11px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .detail-edit-btn:active {
+      background: var(--part-color);
+      color: #ffffff;
+    }
 
 
     .exercise-list {
@@ -1489,7 +1549,7 @@
     </div>
   </main>
 
-  <!-- VIEW 3: ADD EXERCISE -->
+  <!-- VIEW 3: ADD / EDIT EXERCISE -->
   <main id="addExerciseView" class="container hidden">
     <div class="panel">
       <div class="form-group">
@@ -1540,10 +1600,10 @@
       <!-- Step-up specific options -->
       <div id="stepConfigFields">
         <div class="form-group">
-          <label id="incDrumLabel" class="form-label">1週あたりの増分（0.5kg 〜 5.0kg）</label>
-          <div class="drum-wrapper" style="height:132px;">
-            <div class="drum-highlight" style="top:44px;height:44px;"></div>
-            <div id="incDrumScroller" class="drum-scroller"></div>
+          <label id="weeklyIncInputLabel" class="form-label" for="weeklyIncInput">1週あたりの増分</label>
+          <div class="unit-input-wrap">
+            <input id="weeklyIncInput" class="text-input" type="number" step="any" min="0" placeholder="2.5" />
+            <span id="weeklyIncUnitTag" class="unit-tag">kg</span>
           </div>
         </div>
 
@@ -1563,6 +1623,43 @@
         <div class="form-group">
           <label class="form-label">1〜3週目のセット構成</label>
           <div id="rampRepChips" class="chip-group"></div>
+        </div>
+      </div>
+
+      <!-- Drumroll range & step settings -->
+      <div class="form-group">
+        <label class="form-label">サイクル追加時のドラムロール範囲・ステップ値</label>
+        <div class="form-row-3">
+          <div>
+            <label class="sub-label" for="drumMinInput">最小値</label>
+            <div class="unit-input-wrap">
+              <input id="drumMinInput" class="text-input" type="number" step="any" min="0" placeholder="20" />
+              <span class="drum-unit-tag unit-tag">kg</span>
+            </div>
+          </div>
+          <div>
+            <label class="sub-label" for="drumMaxInput">最大値</label>
+            <div class="unit-input-wrap">
+              <input id="drumMaxInput" class="text-input" type="number" step="any" min="0" placeholder="300" />
+              <span class="drum-unit-tag unit-tag">kg</span>
+            </div>
+          </div>
+          <div>
+            <label class="sub-label" for="drumStepInput">ステップ値</label>
+            <div class="unit-input-wrap">
+              <input id="drumStepInput" class="text-input" type="number" step="any" min="0.1" placeholder="2.5" />
+              <span class="drum-unit-tag unit-tag">kg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next cycle auto-set increment -->
+      <div class="form-group">
+        <label class="form-label" for="nextCycleIncInput">2回目以降のサイクル作成時の自動セット増分（前回基準からの増分）</label>
+        <div class="unit-input-wrap">
+          <input id="nextCycleIncInput" class="text-input" type="number" step="any" placeholder="2.5" />
+          <span class="drum-unit-tag unit-tag">kg</span>
         </div>
       </div>
 
@@ -1657,6 +1754,10 @@
         icon: 'icon_chest-01.png',
         isDefault: true,
         weeklyInc: 2.5,
+        drumMin: 20,
+        drumMax: 300,
+        drumStep: 2.5,
+        nextCycleInc: 2.5,
         repPresetId: 'big3',
         deloadRatio: 0.65,
         defaultBaseWeight: 60.0
@@ -1669,6 +1770,11 @@
         type: 'ramp',
         icon: 'icon_back-01.png',
         isDefault: true,
+        weeklyInc: 2.5,
+        drumMin: 20,
+        drumMax: 300,
+        drumStep: 2.5,
+        nextCycleInc: 2.5,
         repPresetId: 'standard',
         defaultBaseWeight: 60.0
       },
@@ -1680,6 +1786,11 @@
         type: 'ramp',
         icon: 'icon_leg-01.png',
         isDefault: true,
+        weeklyInc: 2.5,
+        drumMin: 20,
+        drumMax: 300,
+        drumStep: 2.5,
+        nextCycleInc: 2.5,
         repPresetId: 'standard',
         defaultBaseWeight: 50.0
       }
@@ -1714,6 +1825,22 @@
               if (!ex.equipmentType || !EQUIPMENT_TYPES.includes(ex.equipmentType)) {
                 ex.equipmentType = 'バーベル';
               }
+              const isMach = ex.equipmentType === 'マシン';
+              if (typeof ex.weeklyInc !== 'number' || isNaN(ex.weeklyInc)) {
+                ex.weeklyInc = isMach ? 15 : 2.5;
+              }
+              if (typeof ex.drumMin !== 'number' || isNaN(ex.drumMin)) {
+                ex.drumMin = isMach ? 25 : 20;
+              }
+              if (typeof ex.drumMax !== 'number' || isNaN(ex.drumMax)) {
+                ex.drumMax = isMach ? 250 : 300;
+              }
+              if (typeof ex.drumStep !== 'number' || isNaN(ex.drumStep) || ex.drumStep <= 0) {
+                ex.drumStep = isMach ? 15 : 2.5;
+              }
+              if (typeof ex.nextCycleInc !== 'number' || isNaN(ex.nextCycleInc)) {
+                ex.nextCycleInc = isMach ? 15 : 2.5;
+              }
             });
             return parsed;
           }
@@ -1728,15 +1855,24 @@
     let state = loadState();
     let currentView = 'home'; // 'home' | 'detail' | 'add' | 'calendar'
     let activeExerciseId = null;
+    let editingExerciseId = null;
     let reorderingParts = {}; // { [bodyPart]: boolean }
 
-    // Add exercise form temporary state
+    function getUnitLabel(equipmentType) {
+      return equipmentType === 'マシン' ? 'lbs' : 'kg';
+    }
+
+    // Add / Edit exercise form temporary state
     let formState = {
       bodyPart: '胸',
       equipmentType: 'バーベル',
       icon: 'icon_chest-01.png',
       type: 'step',
-      weeklyInc: 1.0,
+      weeklyInc: 2.5,
+      drumMin: 20,
+      drumMax: 300,
+      drumStep: 2.5,
+      nextCycleInc: 2.5,
       stepRepId: '10x3',
       deloadRatio: 0.65,
       rampRepId: 'standard'
@@ -1975,10 +2111,21 @@
         detailView.classList.remove('hidden');
         renderDetail(ex, true);
       } else if (view === 'add') {
+        editingExerciseId = null;
         titleEl.textContent = '種目を追加';
         backBtn.classList.remove('hidden');
         addView.classList.remove('hidden');
-        initAddExerciseForm();
+        initAddExerciseForm(null);
+        window.scrollTo(0, 0);
+      } else if (view === 'edit') {
+        const editEx = getExercise(exId || activeExerciseId);
+        if (!editEx) return showView('home');
+        editingExerciseId = editEx.id;
+        activeExerciseId = editEx.id;
+        titleEl.textContent = `${editEx.name} の設定編集`;
+        backBtn.classList.remove('hidden');
+        addView.classList.remove('hidden');
+        initAddExerciseForm(editEx);
         window.scrollTo(0, 0);
       } else if (view === 'calendar') {
         titleEl.textContent = '達成履歴（日付順）';
@@ -2296,18 +2443,29 @@
     // Weight Drumroll Setup (supports kg for Barbell/Dumbbell and 25lbs..250lbs in 15lbs steps for Machine)
     let selectedBaseWeight = 40.0;
 
-    function setupWeightDrumroll(initialWeight, isMachine = false) {
+    function setupWeightDrumroll(initialWeight, isMachine = false, rangeConfig = null) {
       const scroller = document.getElementById('weightDrumScroller');
       scroller.innerHTML = '';
+      const minVal = rangeConfig && typeof rangeConfig.min === 'number' && !isNaN(rangeConfig.min)
+        ? rangeConfig.min
+        : (isMachine ? 25 : 20);
+      const maxVal = rangeConfig && typeof rangeConfig.max === 'number' && !isNaN(rangeConfig.max)
+        ? rangeConfig.max
+        : (isMachine ? 250 : 300);
+      const stepVal = rangeConfig && typeof rangeConfig.step === 'number' && !isNaN(rangeConfig.step) && rangeConfig.step > 0
+        ? rangeConfig.step
+        : (isMachine ? 15 : 2.5);
+
+      const safeMax = Math.max(minVal, maxVal);
       const weights = [];
-      if (isMachine) {
-        for (let w = 25; w <= 250; w += 15) {
-          weights.push(w);
-        }
-      } else {
-        for (let w = 10.0; w <= 300.0; w = Math.round((w + 2.5) * 10) / 10) {
-          weights.push(w);
-        }
+      const maxSteps = 2000;
+      let count = 0;
+      for (let w = minVal; w <= safeMax + (stepVal * 0.0001) && count < maxSteps; w += stepVal, count++) {
+        const rounded = Math.round(w * 100) / 100;
+        weights.push(rounded);
+      }
+      if (weights.length === 0) {
+        weights.push(Math.round(minVal * 100) / 100);
       }
 
       const topSpacer = document.createElement('div');
@@ -2318,11 +2476,12 @@
         const item = document.createElement('div');
         item.className = 'drum-item';
         if (isMachine) {
-          item.dataset.weight = String(w);
-          item.textContent = `${w}lbs（${lbsToKg(w)}kg）`;
+          const wInt = Math.round(w);
+          item.dataset.weight = String(wInt);
+          item.textContent = `${wInt}lbs（${lbsToKg(wInt)}kg）`;
         } else {
-          item.dataset.weight = w.toFixed(1);
-          item.textContent = `${w.toFixed(1)} kg`;
+          item.dataset.weight = String(w);
+          item.textContent = `${formatNum(w)} kg`;
         }
         item.addEventListener('click', () => {
           scroller.scrollTo({ top: idx * 52, behavior: 'smooth' });
@@ -2334,14 +2493,21 @@
       bottomSpacer.className = 'drum-spacer';
       scroller.appendChild(bottomSpacer);
 
-      let targetIdx = weights.findIndex(w => Math.abs(w - initialWeight) < 0.1);
-      if (targetIdx === -1) targetIdx = 0;
-      selectedBaseWeight = weights[targetIdx];
+      let targetIdx = 0;
+      let bestDiff = Infinity;
+      weights.forEach((w, idx) => {
+        const diff = Math.abs(w - Number(initialWeight));
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          targetIdx = idx;
+        }
+      });
+      selectedBaseWeight = isMachine ? Math.round(weights[targetIdx]) : weights[targetIdx];
 
       const updateActive = () => {
         const idx = Math.round(scroller.scrollTop / 52);
         const clamped = Math.max(0, Math.min(weights.length - 1, idx));
-        selectedBaseWeight = weights[clamped];
+        selectedBaseWeight = isMachine ? Math.round(weights[clamped]) : weights[clamped];
         scroller.querySelectorAll('.drum-item').forEach((el, i) => {
           el.classList.toggle('active', i === clamped);
         });
@@ -2383,31 +2549,36 @@
       if (partBar) {
         partBar.className = `detail-part-bar ${pClass}`;
         partBar.innerHTML = `
-          <span class="detail-part-label"><span class="part-heading-dot"></span>${escapeHtml(ex.bodyPart)}</span>
-          <span class="detail-part-equip">${escapeHtml(ex.equipmentType || 'バーベル')}</span>
+          <span class="detail-part-label"><span class="part-heading-dot"></span>${escapeHtml(ex.bodyPart)} ・ <span class="detail-part-equip">${escapeHtml(ex.equipmentType || 'バーベル')}</span></span>
+          <button type="button" id="editExerciseSettingsBtn" class="detail-edit-btn">✎ 設定編集</button>
         `;
+        const editBtn = document.getElementById('editExerciseSettingsBtn');
+        if (editBtn) {
+          editBtn.addEventListener('click', () => showView('edit', ex.id));
+        }
       }
       const cycles = getCycles(ex.id);
       const nextCycleNum = cycles.length + 1;
       const isMachine = ex.equipmentType === 'マシン';
+      const unitLbl = getUnitLabel(ex.equipmentType);
+      const dMin = typeof ex.drumMin === 'number' ? ex.drumMin : (isMachine ? 25 : 20);
+      const dMax = typeof ex.drumMax === 'number' ? ex.drumMax : (isMachine ? 250 : 300);
+      const dStep = typeof ex.drumStep === 'number' && ex.drumStep > 0 ? ex.drumStep : (isMachine ? 15 : 2.5);
+      const nextInc = typeof ex.nextCycleInc === 'number' ? ex.nextCycleInc : (isMachine ? 15 : 2.5);
+
       document.getElementById('createCycleBtn').textContent = `＋ 第${nextCycleNum}サイクルを作成`;
 
-      let suggestedWeight = ex.defaultBaseWeight || (isMachine ? 25 : 40.0);
+      let suggestedWeight = ex.defaultBaseWeight || dMin;
       if (cycles.length > 0) {
         const lastBase = Number(cycles[cycles.length - 1].baseWeight);
-        if (isMachine) {
-          suggestedWeight = Math.min(250, roundToMachineLbs(lastBase + 15));
-          document.getElementById('drumHintText').textContent = `前回基準（${formatWeightDisplay(ex, lastBase)}）から +15lbs に自動セット済み`;
-        } else {
-          suggestedWeight = Math.min(300.0, Math.round((lastBase + 2.5) * 10) / 10);
-          document.getElementById('drumHintText').textContent = `前回基準（${lastBase.toFixed(1)}kg）から +2.5kg に自動セット済み`;
-        }
+        const rawNext = Math.round((lastBase + nextInc) * 100) / 100;
+        suggestedWeight = Math.max(dMin, Math.min(dMax, rawNext));
+        const sign = nextInc >= 0 ? '+' : '';
+        document.getElementById('drumHintText').textContent = `前回基準（${formatWeightDisplay(ex, lastBase)}）から ${sign}${formatNum(nextInc)}${unitLbl} に自動セット済み`;
       } else {
-        document.getElementById('drumHintText').textContent = isMachine
-          ? '基準重量（1週目）をドラムロールで選択（25lbs〜250lbs）'
-          : '基準重量（1週目）をドラムロールで選択（10.0kg〜）';
+        document.getElementById('drumHintText').textContent = `基準重量（1週目）をドラムロールで選択（${formatNum(dMin)}〜${formatNum(dMax)}${unitLbl}・${formatNum(dStep)}${unitLbl}刻み）`;
       }
-      setupWeightDrumroll(suggestedWeight, isMachine);
+      setupWeightDrumroll(suggestedWeight, isMachine, { min: dMin, max: dMax, step: dStep });
 
       const deleteWrap = document.getElementById('customDeleteContainer');
       if (ex.isDefault) {
@@ -2643,23 +2814,67 @@
       });
     });
 
-    // Add Exercise View Logic
-    function initAddExerciseForm() {
-      document.getElementById('newExName').value = '';
-      formState = {
-        bodyPart: '胸',
-        equipmentType: 'バーベル',
-        icon: 'icon_chest-01.png',
-        type: 'step',
-        weeklyInc: 1.0,
-        stepRepId: '10x3',
-        deloadRatio: 0.65,
-        rampRepId: 'standard'
-      };
+    // Add / Edit Exercise View Logic
+    function syncUnitLabelsToEquipment() {
+      const unitLbl = getUnitLabel(formState.equipmentType);
+      const incTag = document.getElementById('weeklyIncUnitTag');
+      if (incTag) incTag.textContent = unitLbl;
+      document.querySelectorAll('.drum-unit-tag').forEach(el => {
+        el.textContent = unitLbl;
+      });
+    }
+
+    function populateNumericInputsFromFormState() {
+      document.getElementById('weeklyIncInput').value = String(formState.weeklyInc);
+      document.getElementById('drumMinInput').value = String(formState.drumMin);
+      document.getElementById('drumMaxInput').value = String(formState.drumMax);
+      document.getElementById('drumStepInput').value = String(formState.drumStep);
+      document.getElementById('nextCycleIncInput').value = String(formState.nextCycleInc);
+      syncUnitLabelsToEquipment();
+    }
+
+    function initAddExerciseForm(existingEx = null) {
+      const saveBtn = document.getElementById('saveNewExerciseBtn');
+      if (existingEx) {
+        const isMach = existingEx.equipmentType === 'マシン';
+        document.getElementById('newExName').value = existingEx.name || '';
+        formState = {
+          bodyPart: existingEx.bodyPart || '胸',
+          equipmentType: existingEx.equipmentType || 'バーベル',
+          icon: existingEx.icon || DEFAULT_ICON_BY_PART[existingEx.bodyPart] || 'icon_chest-01.png',
+          type: existingEx.type || 'step',
+          weeklyInc: typeof existingEx.weeklyInc === 'number' ? existingEx.weeklyInc : (isMach ? 15 : 2.5),
+          drumMin: typeof existingEx.drumMin === 'number' ? existingEx.drumMin : (isMach ? 25 : 20),
+          drumMax: typeof existingEx.drumMax === 'number' ? existingEx.drumMax : (isMach ? 250 : 300),
+          drumStep: typeof existingEx.drumStep === 'number' ? existingEx.drumStep : (isMach ? 15 : 2.5),
+          nextCycleInc: typeof existingEx.nextCycleInc === 'number' ? existingEx.nextCycleInc : (isMach ? 15 : 2.5),
+          stepRepId: existingEx.type === 'step' ? (existingEx.repPresetId || '10x3') : '10x3',
+          deloadRatio: typeof existingEx.deloadRatio === 'number' ? existingEx.deloadRatio : 0.65,
+          rampRepId: existingEx.type === 'ramp' ? (existingEx.repPresetId || 'standard') : 'standard'
+        };
+        if (saveBtn) saveBtn.textContent = 'この内容で基本設定を保存';
+      } else {
+        document.getElementById('newExName').value = '';
+        formState = {
+          bodyPart: '胸',
+          equipmentType: 'バーベル',
+          icon: 'icon_chest-01.png',
+          type: 'step',
+          weeklyInc: 2.5,
+          drumMin: 20,
+          drumMax: 300,
+          drumStep: 2.5,
+          nextCycleInc: 2.5,
+          stepRepId: '10x3',
+          deloadRatio: 0.65,
+          rampRepId: 'standard'
+        };
+        if (saveBtn) saveBtn.textContent = 'この内容で種目を追加';
+      }
       renderFormChips();
       renderIconPicker();
       updateFormTypeUI();
-      setupIncrementDrumroll(1.0);
+      populateNumericInputsFromFormState();
     }
 
     function renderIconPicker() {
@@ -2692,7 +2907,7 @@
       bpContainer.querySelectorAll('[data-bp]').forEach(btn => {
         btn.addEventListener('click', () => {
           formState.bodyPart = btn.getAttribute('data-bp');
-          if (DEFAULT_ICON_BY_PART[formState.bodyPart]) {
+          if (!editingExerciseId && DEFAULT_ICON_BY_PART[formState.bodyPart]) {
             formState.icon = DEFAULT_ICON_BY_PART[formState.bodyPart];
             renderIconPicker();
           }
@@ -2710,13 +2925,22 @@
           formState.equipmentType = btn.getAttribute('data-eq');
           if (formState.equipmentType === 'マシン' && prevEq !== 'マシン') {
             formState.weeklyInc = 15;
+            formState.drumMin = 25;
+            formState.drumMax = 250;
+            formState.drumStep = 15;
+            formState.nextCycleInc = 15;
+            populateNumericInputsFromFormState();
           } else if (formState.equipmentType !== 'マシン' && prevEq === 'マシン') {
-            formState.weeklyInc = 1.0;
+            formState.weeklyInc = 2.5;
+            formState.drumMin = 20;
+            formState.drumMax = 300;
+            formState.drumStep = 2.5;
+            formState.nextCycleInc = 2.5;
+            populateNumericInputsFromFormState();
+          } else {
+            syncUnitLabelsToEquipment();
           }
           renderFormChips();
-          if (formState.type === 'step') {
-            setupIncrementDrumroll(formState.weeklyInc);
-          }
         });
       });
 
@@ -2760,74 +2984,13 @@
       });
     }
 
-    function setupIncrementDrumroll(initialInc) {
-      const scroller = document.getElementById('incDrumScroller');
-      const labelEl = document.getElementById('incDrumLabel');
-      const isMachine = formState.equipmentType === 'マシン';
-      scroller.innerHTML = '';
-      const values = [];
-      if (isMachine) {
-        if (labelEl) labelEl.textContent = '1週あたりの増分（+15lbs / +30lbs / +45lbs）';
-        values.push(15, 30, 45);
-      } else {
-        if (labelEl) labelEl.textContent = '1週あたりの増分（0.5kg 〜 5.0kg）';
-        for (let v = 0.5; v <= 5.0; v = Math.round((v + 0.5) * 10) / 10) {
-          values.push(v);
-        }
-      }
-
-      const itemHeight = 44;
-      const topSpacer = document.createElement('div');
-      topSpacer.style.height = `${itemHeight}px`;
-      scroller.appendChild(topSpacer);
-
-      values.forEach((v, idx) => {
-        const item = document.createElement('div');
-        item.className = 'drum-item';
-        item.style.height = `${itemHeight}px`;
-        item.style.fontSize = '18px';
-        item.textContent = isMachine
-          ? `+${v}lbs（${lbsToKg(v)}kg） / 週`
-          : `+${v.toFixed(1)} kg / 週`;
-        item.addEventListener('click', () => {
-          scroller.scrollTo({ top: idx * itemHeight, behavior: 'smooth' });
-        });
-        scroller.appendChild(item);
-      });
-
-      const bottomSpacer = document.createElement('div');
-      bottomSpacer.style.height = `${itemHeight}px`;
-      scroller.appendChild(bottomSpacer);
-
-      let targetIdx = values.findIndex(v => Math.abs(v - initialInc) < 0.05);
-      if (targetIdx === -1) targetIdx = isMachine ? 0 : 1;
-      formState.weeklyInc = values[targetIdx];
-
-      const updateActive = () => {
-        const idx = Math.round(scroller.scrollTop / itemHeight);
-        const clamped = Math.max(0, Math.min(values.length - 1, idx));
-        formState.weeklyInc = values[clamped];
-        scroller.querySelectorAll('.drum-item').forEach((el, i) => {
-          el.classList.toggle('active', i === clamped);
-        });
-      };
-
-      scroller.onscroll = updateActive;
-      requestAnimationFrame(() => {
-        scroller.scrollTop = targetIdx * itemHeight;
-        updateActive();
-      });
-    }
-
     function updateFormTypeUI() {
       const isStep = formState.type === 'step';
       document.getElementById('selectStepType').classList.toggle('selected', isStep);
       document.getElementById('selectRampType').classList.toggle('selected', !isStep);
       document.getElementById('stepConfigFields').classList.toggle('hidden', !isStep);
       document.getElementById('rampConfigFields').classList.toggle('hidden', isStep);
-      if (isStep) {
-        setupIncrementDrumroll(formState.weeklyInc);
-      }
+      syncUnitLabelsToEquipment();
     }
 
     document.getElementById('selectStepType').addEventListener('click', () => {
@@ -2847,11 +3010,47 @@
         nameInput.focus();
         openModal({
           title: '種目名を入力してください',
-          body: '例：「ラットプルダウン」「アームカール」などの種目名を入力してから追加ボタンを押してください。',
+          body: '例：「ラットプルダウン」「アームカール」などの種目名を入力してから保存ボタンを押してください。',
           confirmText: 'OK',
           danger: false
         });
         return;
+      }
+
+      const isMach = formState.equipmentType === 'マシン';
+      const weeklyIncVal = Number(document.getElementById('weeklyIncInput').value);
+      const drumMinVal = Number(document.getElementById('drumMinInput').value);
+      const drumMaxVal = Number(document.getElementById('drumMaxInput').value);
+      const drumStepVal = Number(document.getElementById('drumStepInput').value);
+      const nextCycleIncVal = Number(document.getElementById('nextCycleIncInput').value);
+
+      const safeWeeklyInc = !isNaN(weeklyIncVal) && weeklyIncVal >= 0 ? weeklyIncVal : (isMach ? 15 : 2.5);
+      const safeDrumMin = !isNaN(drumMinVal) && drumMinVal >= 0 ? drumMinVal : (isMach ? 25 : 20);
+      const safeDrumMax = !isNaN(drumMaxVal) && drumMaxVal >= safeDrumMin ? drumMaxVal : Math.max(safeDrumMin, isMach ? 250 : 300);
+      const safeDrumStep = !isNaN(drumStepVal) && drumStepVal > 0 ? drumStepVal : (isMach ? 15 : 2.5);
+      const safeNextCycleInc = !isNaN(nextCycleIncVal) ? nextCycleIncVal : (isMach ? 15 : 2.5);
+
+      if (editingExerciseId) {
+        const targetEx = getExercise(editingExerciseId);
+        if (targetEx) {
+          targetEx.name = name;
+          targetEx.bodyPart = formState.bodyPart;
+          targetEx.equipmentType = formState.equipmentType;
+          targetEx.icon = formState.icon;
+          targetEx.type = formState.type;
+          targetEx.weeklyInc = safeWeeklyInc;
+          targetEx.drumMin = safeDrumMin;
+          targetEx.drumMax = safeDrumMax;
+          targetEx.drumStep = safeDrumStep;
+          targetEx.nextCycleInc = safeNextCycleInc;
+          targetEx.repPresetId = formState.type === 'step' ? formState.stepRepId : formState.rampRepId;
+          targetEx.deloadRatio = formState.deloadRatio;
+          saveState();
+          const savedId = targetEx.id;
+          editingExerciseId = null;
+          showView('detail', savedId);
+          return;
+        }
       }
 
       const newEx = {
@@ -2862,10 +3061,14 @@
         icon: formState.icon,
         type: formState.type,
         isDefault: false,
-        weeklyInc: formState.weeklyInc,
+        weeklyInc: safeWeeklyInc,
+        drumMin: safeDrumMin,
+        drumMax: safeDrumMax,
+        drumStep: safeDrumStep,
+        nextCycleInc: safeNextCycleInc,
         repPresetId: formState.type === 'step' ? formState.stepRepId : formState.rampRepId,
         deloadRatio: formState.deloadRatio,
-        defaultBaseWeight: formState.equipmentType === 'マシン' ? 25 : 20.0
+        defaultBaseWeight: safeDrumMin
       };
 
       state.exercises.push(newEx);
@@ -2876,7 +3079,13 @@
     // Header Buttons
     document.getElementById('openAddExerciseBtn').addEventListener('click', () => showView('add'));
     document.getElementById('headerCalendarBtn').addEventListener('click', () => showView('calendar'));
-    document.getElementById('headerBackBtn').addEventListener('click', () => showView('home'));
+    document.getElementById('headerBackBtn').addEventListener('click', () => {
+      if (currentView === 'edit' && activeExerciseId) {
+        showView('detail', activeExerciseId);
+      } else {
+        showView('home');
+      }
+    });
     document.getElementById('headerInfoBtn').addEventListener('click', () => {
       const ex = getExercise(activeExerciseId);
       if (!ex) return;
