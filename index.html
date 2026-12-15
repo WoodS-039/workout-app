@@ -184,15 +184,74 @@
       --part-done-badge: #7E22CE;
     }
 
-    .part-heading {
+.part-heading {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       font-size: 13px;
       font-weight: 800;
       color: var(--part-text, var(--text-sub));
       padding: 0 4px 8px;
       letter-spacing: 0.03em;
+    }
+
+    .part-heading-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .part-reorder-toggle {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--part-text, var(--text-sub));
+      background: var(--part-bg, var(--surface));
+      border: 1px solid var(--part-border, var(--border));
+      border-radius: 999px;
+      padding: 2px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .part-reorder-toggle.active {
+      background: var(--part-color, var(--primary));
+      border-color: var(--part-color, var(--primary));
+      color: #ffffff;
+    }
+
+    .reorder-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .reorder-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--part-border, var(--border));
+      background: #ffffff;
+      color: var(--part-text, var(--text));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+
+    .reorder-btn:active:not(:disabled) {
+      transform: scale(0.92);
+      background: var(--part-bg, var(--surface-sub));
+    }
+
+    .reorder-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
     }
 
     .part-heading-dot {
@@ -1669,6 +1728,7 @@
     let state = loadState();
     let currentView = 'home'; // 'home' | 'detail' | 'add' | 'calendar'
     let activeExerciseId = null;
+    let reorderingParts = {}; // { [bodyPart]: boolean }
 
     // Add exercise form temporary state
     let formState = {
@@ -1685,6 +1745,28 @@
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
+
+    // Move exercise within the same body part (keeps body parts order strictly fixed)
+    function moveExerciseInPart(exId, direction) {
+      const targetEx = getExercise(exId);
+      if (!targetEx) return;
+      const part = targetEx.bodyPart;
+      const partExercises = state.exercises.filter(e => e.bodyPart === part);
+      const posInPart = partExercises.findIndex(e => e.id === exId);
+      const swapPosInPart = posInPart + direction;
+      if (posInPart === -1 || swapPosInPart < 0 || swapPosInPart >= partExercises.length) return;
+
+      const idxA = state.exercises.findIndex(e => e.id === partExercises[posInPart].id);
+      const idxB = state.exercises.findIndex(e => e.id === partExercises[swapPosInPart].id);
+      if (idxA === -1 || idxB === -1) return;
+
+      const temp = state.exercises[idxA];
+      state.exercises[idxA] = state.exercises[idxB];
+      state.exercises[idxB] = temp;
+      saveState();
+      renderHome();
+    }
+
 
     function getExercise(id) {
       return state.exercises.find(e => e.id === id);
@@ -1878,6 +1960,7 @@
       infoBtn.classList.add('hidden');
 
       if (view === 'home') {
+        reorderingParts = {};
         titleEl.textContent = 'ゴリラジム';
         homeView.classList.remove('hidden');
         calendarBtn.classList.remove('hidden');
@@ -1921,18 +2004,32 @@
         if (list.length === 0) return;
 
         const partClass = getPartClass(part);
+        const isReordering = Boolean(reorderingParts[part]) && list.length > 1;
+        if (list.length <= 1) {
+          reorderingParts[part] = false;
+        }
+
         const section = document.createElement('section');
         section.className = `part-section ${partClass}`;
 
         const heading = document.createElement('div');
         heading.className = 'part-heading';
-        heading.innerHTML = `<span class="part-heading-dot"></span><span>${part}</span>`;
+        const toggleBtnHtml = list.length > 1
+          ? `<button type="button" class="part-reorder-toggle ${isReordering ? 'active' : ''}" data-toggle-reorder="${escapeHtml(part)}">${isReordering ? '✓ 完了' : '⇅ 並び替え'}</button>`
+          : '';
+        heading.innerHTML = `
+          <div class="part-heading-left">
+            <span class="part-heading-dot"></span>
+            <span>${escapeHtml(part)}</span>
+          </div>
+          ${toggleBtnHtml}
+        `;
         section.appendChild(heading);
 
         const cardsWrap = document.createElement('div');
         cardsWrap.className = 'exercise-list';
 
-        list.forEach(ex => {
+        list.forEach((ex, idxInPart) => {
           const cycles = getCycles(ex.id);
           const nextTarget = findNextWorkout(cycles);
           const equipLabel = ex.equipmentType || 'バーベル';
@@ -1940,6 +2037,21 @@
           const card = document.createElement('div');
           card.className = `exercise-card ${partClass}`;
           card.setAttribute('data-part-class', partClass);
+
+          const rightActionHtml = isReordering
+            ? `<div class="reorder-controls" onclick="event.stopPropagation()">
+                 <button type="button" class="reorder-btn" data-move-ex="${ex.id}" data-move-dir="-1" ${idxInPart === 0 ? 'disabled' : ''} aria-label="上へ移動">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                 </button>
+                 <button type="button" class="reorder-btn" data-move-ex="${ex.id}" data-move-dir="1" ${idxInPart === list.length - 1 ? 'disabled' : ''} aria-label="下へ移動">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                 </button>
+               </div>`
+            : `<div class="chevron-circle">
+                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                   <polyline points="9 18 15 12 9 6"></polyline>
+                 </svg>
+               </div>`;
 
           const topHtml = `
             <div class="card-top" data-ex-id="${ex.id}">
@@ -1950,11 +2062,7 @@
                   <span class="equipment-badge">${escapeHtml(equipLabel)}</span>
                 </div>
               </div>
-              <div class="chevron-circle">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </div>
+              ${rightActionHtml}
             </div>
           `;
 
@@ -2029,9 +2137,30 @@
         container.appendChild(section);
       });
 
+      container.querySelectorAll('[data-toggle-reorder]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const part = btn.getAttribute('data-toggle-reorder');
+          reorderingParts[part] = !reorderingParts[part];
+          renderHome();
+        });
+      });
+
+      container.querySelectorAll('[data-move-ex]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const exId = btn.getAttribute('data-move-ex');
+          const dir = Number(btn.getAttribute('data-move-dir'));
+          moveExerciseInPart(exId, dir);
+        });
+      });
+
       container.querySelectorAll('[data-ex-id]').forEach(el => {
         el.addEventListener('click', () => {
-          showView('detail', el.getAttribute('data-ex-id'));
+          const exId = el.getAttribute('data-ex-id');
+          const exObj = getExercise(exId);
+          if (exObj && reorderingParts[exObj.bodyPart]) return;
+          showView('detail', exId);
         });
       });
 
@@ -2059,8 +2188,14 @@
       const container = document.getElementById('calendarHistoryContainer');
       container.innerHTML = '';
 
-      const entries = [];
+      const partOrder = [...BODY_PARTS];
       state.exercises.forEach(ex => {
+        if (!partOrder.includes(ex.bodyPart)) partOrder.push(ex.bodyPart);
+      });
+
+      const entries = [];
+      state.exercises.forEach((ex, exOrderIdx) => {
+        const partOrderIdx = partOrder.indexOf(ex.bodyPart);
         const cycles = getCycles(ex.id);
         cycles.forEach(cycle => {
           cycle.weeks.forEach(w => {
@@ -2076,6 +2211,8 @@
                 exId: ex.id,
                 exName: ex.name,
                 bodyPart: ex.bodyPart,
+                partOrderIdx: partOrderIdx === -1 ? 999 : partOrderIdx,
+                exOrderIdx,
                 equipmentType: ex.equipmentType || 'バーベル',
                 type: ex.type,
                 icon: ex.icon,
@@ -2100,7 +2237,14 @@
         return;
       }
 
-      entries.sort((a, b) => b.date.localeCompare(a.date));
+      entries.sort((a, b) => {
+        const dateCmp = b.date.localeCompare(a.date);
+        if (dateCmp !== 0) return dateCmp;
+        if (a.partOrderIdx !== b.partOrderIdx) return a.partOrderIdx - b.partOrderIdx;
+        if (a.exOrderIdx !== b.exOrderIdx) return a.exOrderIdx - b.exOrderIdx;
+        if (a.cycleNumber !== b.cycleNumber) return a.cycleNumber - b.cycleNumber;
+        return a.week - b.week;
+      });
 
       const grouped = [];
       entries.forEach(item => {
