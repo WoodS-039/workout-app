@@ -184,13 +184,19 @@
     }
 
     .exercise-card[data-part-class] {
-      overflow: hidden;
-      border-top: 6px solid var(--part-color);
+      border: 3.5px solid var(--part-color);
+      background: var(--part-bg);
+      border-radius: 18px;
+    }
+
+    .exercise-card[data-part-class] .next-box {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: var(--part-border);
     }
 
     .exercise-card[data-part-class] .exercise-icon-box {
       border-color: var(--part-border);
-      background: var(--part-bg);
+      background: #ffffff;
     }
 
     .exercise-card[data-part-class] .next-badge {
@@ -210,13 +216,14 @@
     .history-part-prefix.part-shoulders,
     .history-part-prefix.part-arms {
       color: var(--part-text);
-      background: var(--part-bg);
+      background: #ffffff;
       border-color: var(--part-border);
     }
 
     .history-item-card[data-part-class] {
-      overflow: hidden;
-      border-top: 5px solid var(--part-color);
+      border: 3.5px solid var(--part-color);
+      background: var(--part-bg);
+      border-radius: 16px;
     }
 
     .chip-btn.part-chip.selected {
@@ -231,18 +238,16 @@
       background: var(--part-bg);
     }
 
-    /* Detail view part accent banner (Top Header Strip) */
+    /* Detail view part accent banner (3.5px border + soft background) */
     .detail-part-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--part-bg);
-      border: 1px solid var(--part-border);
-      border-top: 6px solid var(--part-color);
-      border-radius: var(--radius-md);
+      border: 3.5px solid var(--part-color);
+      border-radius: 16px;
       padding: 10px 14px;
       margin-bottom: 14px;
-      overflow: hidden;
     }
 
     .detail-part-label {
