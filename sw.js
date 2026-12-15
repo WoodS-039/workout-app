@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gorilla-gym-pwa-v20';
+const CACHE_NAME = 'gorilla-gym-pwa-v21';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

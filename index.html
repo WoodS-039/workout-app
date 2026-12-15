@@ -132,7 +132,7 @@
     }
 
 
-    /* Body Part Color Coding (Base, Emphasis/Target, and Completed Accents) */
+    /* Body Part Color Coding (Base, Emphasis/Target & Completed Unified Accent) */
     .part-chest {
       --part-color: #1E40AF;
       --part-bg: #EFF6FF;
@@ -140,8 +140,7 @@
       --part-text: #1E40AF;
       --part-target-bg: #DBEAFE;
       --part-target-glow: rgba(30, 64, 175, 0.18);
-      --part-done-bg: #E0E7FF;
-      --part-done-border: #818CF8;
+      --part-done-border: #93C5FD;
       --part-done-badge: #1D4ED8;
     }
     .part-back {
@@ -151,8 +150,7 @@
       --part-text: #0891B2;
       --part-target-bg: #CFFAFE;
       --part-target-glow: rgba(6, 182, 212, 0.22);
-      --part-done-bg: #E0F2FE;
-      --part-done-border: #38BDF8;
+      --part-done-border: #67E8F9;
       --part-done-badge: #0284C7;
     }
     .part-legs {
@@ -162,8 +160,7 @@
       --part-text: #B45309;
       --part-target-bg: #FEF3C7;
       --part-target-glow: rgba(217, 119, 6, 0.2);
-      --part-done-bg: #FFEDD5;
-      --part-done-border: #FB923C;
+      --part-done-border: #FCD34D;
       --part-done-badge: #C2410C;
     }
     .part-shoulders {
@@ -173,8 +170,7 @@
       --part-text: #4D7C0F;
       --part-target-bg: #ECFCCB;
       --part-target-glow: rgba(132, 204, 22, 0.24);
-      --part-done-bg: #DCFCE7;
-      --part-done-border: #4ADE80;
+      --part-done-border: #BEF264;
       --part-done-badge: #65A30D;
     }
     .part-arms {
@@ -184,8 +180,7 @@
       --part-text: #6D28D9;
       --part-target-bg: #EDE9FE;
       --part-target-glow: rgba(124, 58, 237, 0.2);
-      --part-done-bg: #F3E8FF;
-      --part-done-border: #C084FC;
+      --part-done-border: #C4B5FD;
       --part-done-badge: #7E22CE;
     }
 
@@ -271,7 +266,7 @@
     }
 
     .week-card[data-part-class].completed {
-      background: var(--part-done-bg);
+      background: var(--part-target-bg);
       border-color: var(--part-done-border);
     }
 
