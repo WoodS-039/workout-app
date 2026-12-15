@@ -1298,7 +1298,7 @@
       <!-- Step-up specific options -->
       <div id="stepConfigFields">
         <div class="form-group">
-          <label class="form-label">1週あたりの増分（0.5kg 〜 5.0kg）</label>
+          <label id="incDrumLabel" class="form-label">1週あたりの増分（0.5kg 〜 5.0kg）</label>
           <div class="drum-wrapper" style="height:132px;">
             <div class="drum-highlight" style="top:44px;height:44px;"></div>
             <div id="incDrumScroller" class="drum-scroller"></div>
@@ -1513,6 +1513,32 @@
       return Math.round(Number(num) / 2.5) * 2.5;
     }
 
+    // LBS conversion helper (standard gym lbs -> kg rounded to nearest integer)
+    function lbsToKg(lbs) {
+      return Math.round(Number(lbs) * 0.45359237);
+    }
+
+    // Format weight display based on equipmentType (Machine uses lbs with kg in parentheses)
+    function formatWeightDisplay(ex, val, smallUnit = false) {
+      if (ex && ex.equipmentType === 'マシン') {
+        const lbs = Math.round(Number(val));
+        const kg = lbsToKg(lbs);
+        return smallUnit
+          ? `${lbs}<small>lbs（${kg}kg）</small>`
+          : `${lbs}lbs（${kg}kg）`;
+      }
+      return smallUnit
+        ? `${val}<small>kg</small>`
+        : `${val}kg`;
+    }
+
+    // Round to nearest multiple of 15lbs starting from 25lbs (25, 40, 55, ...)
+    function roundToMachineLbs(num) {
+      const n = Number(num);
+      if (n <= 25) return 25;
+      return 25 + Math.round((n - 25) / 15) * 15;
+    }
+
     // Barbell single-side plate calculation: (weight - 20) / 2 with parentheses
     function getBarbellSidePlateHtml(ex, weight) {
       if (!ex || ex.equipmentType !== 'バーベル') return '';
@@ -1586,16 +1612,19 @@
     // Calculate Week Data for an Exercise + Base Weight
     function buildWeeksForCycle(ex, baseWeight) {
       const isBarbell = ex.equipmentType === 'バーベル';
+      const isMachine = ex.equipmentType === 'マシン';
       if (ex.type === 'step') {
-        const inc = Number(ex.weeklyInc || 2.5);
+        const inc = Number(ex.weeklyInc || (isMachine ? 15 : 2.5));
         const preset = STEP_REP_PRESETS.find(p => p.id === ex.repPresetId) || STEP_REP_PRESETS[0];
         const deloadRatio = Number(ex.deloadRatio || 0.65);
-        const w1 = isBarbell ? roundTo2_5(baseWeight) : baseWeight;
+        const w1 = isMachine ? roundToMachineLbs(baseWeight) : (isBarbell ? roundTo2_5(baseWeight) : baseWeight);
         const rawW2 = baseWeight + inc;
         const rawW3 = baseWeight + inc * 2;
-        const w2 = isBarbell ? roundTo2_5(rawW2) : Math.round(rawW2 * 10) / 10;
-        const w3 = isBarbell ? roundTo2_5(rawW3) : Math.round(rawW3 * 10) / 10;
-        const w4 = roundTo2_5(baseWeight * deloadRatio) || Math.round(baseWeight * deloadRatio);
+        const w2 = isMachine ? roundToMachineLbs(rawW2) : (isBarbell ? roundTo2_5(rawW2) : Math.round(rawW2 * 10) / 10);
+        const w3 = isMachine ? roundToMachineLbs(rawW3) : (isBarbell ? roundTo2_5(rawW3) : Math.round(rawW3 * 10) / 10);
+        const w4 = isMachine
+          ? roundToMachineLbs(baseWeight * deloadRatio)
+          : (roundTo2_5(baseWeight * deloadRatio) || Math.round(baseWeight * deloadRatio));
         return [
           { week: 1, weight: w1, repsText: preset.weeks[0], completedDate: null },
           { week: 2, weight: w2, repsText: preset.weeks[1], completedDate: null },
@@ -1609,7 +1638,9 @@
           [1.1, 1.3, 1.5, 1.7],
           [1.2, 1.4, 1.6, 1.8]
         ];
-        const calcSet = (raw) => isBarbell ? roundTo2_5(raw) : Math.round(raw);
+        const calcSet = (raw) => isMachine
+          ? roundToMachineLbs(raw)
+          : (isBarbell ? roundTo2_5(raw) : Math.round(raw));
         const weeks = ratiosByWeek.map((ratios, idx) => ({
           week: idx + 1,
           sets: ratios.map(r => calcSet(baseWeight * r)),
@@ -1734,11 +1765,12 @@
             const w = nextTarget.weekObj;
             if (ex.type === 'step') {
               const plateHtml = getBarbellSidePlateHtml(ex, w.weight);
+              const weightDisplay = formatWeightDisplay(ex, w.weight, true);
               bottomHtml = `
                 <div class="next-box">
                   <div class="next-badge">次回：第${nextTarget.cycleNumber}サイクル ${w.week}週目${w.isDeload ? '（ディロード）' : ''}</div>
                   <div class="next-detail">
-                    <div class="next-weight">${w.weight}<small>kg</small>${plateHtml}</div>
+                    <div class="next-weight">${weightDisplay}${plateHtml}</div>
                     <div class="next-reps">${escapeHtml(w.repsText)}</div>
                   </div>
                   <button class="complete-action-btn" data-quick-complete="${ex.id}" data-c-idx="${nextTarget.cycleIndex}" data-w-idx="${nextTarget.weekIndex}">
@@ -1753,11 +1785,12 @@
                 const plateLine = isBarbell
                   ? `<span class="ramp-mini-plate">(${formatNum(side)}kg)</span>`
                   : '';
+                const setWeightDisplay = formatWeightDisplay(ex, s, true);
                 return `
                   <div class="ramp-mini-pill">
                     <span class="ramp-mini-set">${idx + 1}セット目</span>
                     <span class="ramp-mini-right">
-                      <span class="ramp-mini-weight">${s}<small>kg</small></span>
+                      <span class="ramp-mini-weight">${setWeightDisplay}</span>
                       ${plateLine}
                     </span>
                   </div>
@@ -1836,9 +1869,9 @@
             if (w.completedDate) {
               let weightHtml = '';
               if (ex.type === 'step') {
-                weightHtml = `${w.weight}kg`;
+                weightHtml = formatWeightDisplay(ex, w.weight, false);
               } else {
-                weightHtml = `${w.sets.join('→')}kg`;
+                weightHtml = w.sets.map(v => formatWeightDisplay(ex, v, false)).join(' → ');
               }
               entries.push({
                 date: w.completedDate,
@@ -1916,15 +1949,21 @@
       });
     }
 
-    // Weight Drumroll Setup (unchanged)
+    // Weight Drumroll Setup (supports kg for Barbell/Dumbbell and 25lbs..250lbs in 15lbs steps for Machine)
     let selectedBaseWeight = 40.0;
 
-    function setupWeightDrumroll(initialWeight) {
+    function setupWeightDrumroll(initialWeight, isMachine = false) {
       const scroller = document.getElementById('weightDrumScroller');
       scroller.innerHTML = '';
       const weights = [];
-      for (let w = 10.0; w <= 300.0; w = Math.round((w + 2.5) * 10) / 10) {
-        weights.push(w);
+      if (isMachine) {
+        for (let w = 25; w <= 250; w += 15) {
+          weights.push(w);
+        }
+      } else {
+        for (let w = 10.0; w <= 300.0; w = Math.round((w + 2.5) * 10) / 10) {
+          weights.push(w);
+        }
       }
 
       const topSpacer = document.createElement('div');
@@ -1934,8 +1973,13 @@
       weights.forEach((w, idx) => {
         const item = document.createElement('div');
         item.className = 'drum-item';
-        item.dataset.weight = w.toFixed(1);
-        item.textContent = `${w.toFixed(1)} kg`;
+        if (isMachine) {
+          item.dataset.weight = String(w);
+          item.textContent = `${w}lbs（${lbsToKg(w)}kg）`;
+        } else {
+          item.dataset.weight = w.toFixed(1);
+          item.textContent = `${w.toFixed(1)} kg`;
+        }
         item.addEventListener('click', () => {
           scroller.scrollTo({ top: idx * 52, behavior: 'smooth' });
         });
@@ -1992,17 +2036,25 @@
     function renderDetail(ex, shouldAnchor = false) {
       const cycles = getCycles(ex.id);
       const nextCycleNum = cycles.length + 1;
+      const isMachine = ex.equipmentType === 'マシン';
       document.getElementById('createCycleBtn').textContent = `＋ 第${nextCycleNum}サイクルを作成`;
 
-      let suggestedWeight = ex.defaultBaseWeight || 40.0;
+      let suggestedWeight = ex.defaultBaseWeight || (isMachine ? 25 : 40.0);
       if (cycles.length > 0) {
         const lastBase = Number(cycles[cycles.length - 1].baseWeight);
-        suggestedWeight = Math.min(300.0, Math.round((lastBase + 2.5) * 10) / 10);
-        document.getElementById('drumHintText').textContent = `前回基準（${lastBase.toFixed(1)}kg）から +2.5kg に自動セット済み`;
+        if (isMachine) {
+          suggestedWeight = Math.min(250, roundToMachineLbs(lastBase + 15));
+          document.getElementById('drumHintText').textContent = `前回基準（${formatWeightDisplay(ex, lastBase)}）から +15lbs に自動セット済み`;
+        } else {
+          suggestedWeight = Math.min(300.0, Math.round((lastBase + 2.5) * 10) / 10);
+          document.getElementById('drumHintText').textContent = `前回基準（${lastBase.toFixed(1)}kg）から +2.5kg に自動セット済み`;
+        }
       } else {
-        document.getElementById('drumHintText').textContent = '基準重量（1週目）をドラムロールで選択（10.0kg〜）';
+        document.getElementById('drumHintText').textContent = isMachine
+          ? '基準重量（1週目）をドラムロールで選択（25lbs〜250lbs）'
+          : '基準重量（1週目）をドラムロールで選択（10.0kg〜）';
       }
-      setupWeightDrumroll(suggestedWeight);
+      setupWeightDrumroll(suggestedWeight, isMachine);
 
       const deleteWrap = document.getElementById('customDeleteContainer');
       if (ex.isDefault) {
@@ -2042,7 +2094,7 @@
           <div class="cycle-header-left">
             ${allDone ? '<span class="cycle-done-check">✓</span>' : ''}
             <span class="cycle-title">第${cycle.number}サイクル</span>
-            <span class="cycle-base-tag">基準 ${Number(cycle.baseWeight).toFixed(1)}kg</span>
+            <span class="cycle-base-tag">基準 ${ex.equipmentType === 'マシン' ? formatWeightDisplay(ex, cycle.baseWeight) : `${Number(cycle.baseWeight).toFixed(1)}kg`}</span>
           </div>
           <div class="cycle-header-right">
             <button type="button" class="cycle-delete-btn" data-delete-cycle="${cIdx}" aria-label="第${cycle.number}サイクルを削除" title="サイクルを削除">
@@ -2071,7 +2123,7 @@
           e.stopPropagation();
           openModal({
             title: `「第${cycle.number}サイクル」を削除しますか？`,
-            body: `基準重量 ${Number(cycle.baseWeight).toFixed(1)}kg の4週間分のメニューと完了記録が削除されます。この操作は元に戻せません。`,
+            body: `基準重量 ${ex.equipmentType === 'マシン' ? formatWeightDisplay(ex, cycle.baseWeight) : `${Number(cycle.baseWeight).toFixed(1)}kg`} の4週間分のメニューと完了記録が削除されます。この操作は元に戻せません。`,
             confirmText: '削除する',
             danger: true,
             onConfirm: () => {
@@ -2112,9 +2164,12 @@
           let contentHtml = '';
           if (ex.type === 'step') {
             const plateHtml = getBarbellSidePlateHtml(ex, w.weight);
+            const stepWeightMain = ex.equipmentType === 'マシン'
+              ? `${Math.round(Number(w.weight))}<span style="font-size:14px;font-weight:600;margin-left:2px;">lbs（${lbsToKg(w.weight)}kg）</span>`
+              : `${w.weight}<span style="font-size:14px;font-weight:600;margin-left:2px;">kg</span>`;
             contentHtml = `
               <div class="step-main-row">
-                <div class="step-weight weight-stack"><span>${w.weight}<span style="font-size:14px;font-weight:600;margin-left:2px;">kg</span></span>${plateHtml}</div>
+                <div class="step-weight weight-stack"><span>${stepWeightMain}</span>${plateHtml}</div>
                 <div class="step-reps">${escapeHtml(w.repsText)}</div>
               </div>
             `;
@@ -2125,11 +2180,12 @@
               const plateLine = isBarbell
                 ? `<span class="ramp-set-plate">(${formatNum(side)}kg)</span>`
                 : '';
+              const rampSetValHtml = formatWeightDisplay(ex, val, true);
               return `
                 <div class="ramp-set-item">
                   <span class="ramp-set-num">${idx + 1}セット目</span>
                   <span class="ramp-set-right">
-                    <span class="ramp-set-val">${val}<small>kg</small></span>
+                    <span class="ramp-set-val">${rampSetValHtml}</span>
                     ${plateLine}
                   </span>
                 </div>
@@ -2293,8 +2349,17 @@
       `).join('');
       eqContainer.querySelectorAll('[data-eq]').forEach(btn => {
         btn.addEventListener('click', () => {
+          const prevEq = formState.equipmentType;
           formState.equipmentType = btn.getAttribute('data-eq');
+          if (formState.equipmentType === 'マシン' && prevEq !== 'マシン') {
+            formState.weeklyInc = 15;
+          } else if (formState.equipmentType !== 'マシン' && prevEq === 'マシン') {
+            formState.weeklyInc = 1.0;
+          }
           renderFormChips();
+          if (formState.type === 'step') {
+            setupIncrementDrumroll(formState.weeklyInc);
+          }
         });
       });
 
@@ -2340,10 +2405,18 @@
 
     function setupIncrementDrumroll(initialInc) {
       const scroller = document.getElementById('incDrumScroller');
+      const labelEl = document.getElementById('incDrumLabel');
+      const isMachine = formState.equipmentType === 'マシン';
       scroller.innerHTML = '';
       const values = [];
-      for (let v = 0.5; v <= 5.0; v = Math.round((v + 0.5) * 10) / 10) {
-        values.push(v);
+      if (isMachine) {
+        if (labelEl) labelEl.textContent = '1週あたりの増分（+15lbs / +30lbs / +45lbs）';
+        values.push(15, 30, 45);
+      } else {
+        if (labelEl) labelEl.textContent = '1週あたりの増分（0.5kg 〜 5.0kg）';
+        for (let v = 0.5; v <= 5.0; v = Math.round((v + 0.5) * 10) / 10) {
+          values.push(v);
+        }
       }
 
       const itemHeight = 44;
@@ -2356,7 +2429,9 @@
         item.className = 'drum-item';
         item.style.height = `${itemHeight}px`;
         item.style.fontSize = '18px';
-        item.textContent = `+${v.toFixed(1)} kg / 週`;
+        item.textContent = isMachine
+          ? `+${v}lbs（${lbsToKg(v)}kg） / 週`
+          : `+${v.toFixed(1)} kg / 週`;
         item.addEventListener('click', () => {
           scroller.scrollTo({ top: idx * itemHeight, behavior: 'smooth' });
         });
@@ -2368,7 +2443,7 @@
       scroller.appendChild(bottomSpacer);
 
       let targetIdx = values.findIndex(v => Math.abs(v - initialInc) < 0.05);
-      if (targetIdx === -1) targetIdx = 1;
+      if (targetIdx === -1) targetIdx = isMachine ? 0 : 1;
       formState.weeklyInc = values[targetIdx];
 
       const updateActive = () => {
@@ -2433,7 +2508,7 @@
         weeklyInc: formState.weeklyInc,
         repPresetId: formState.type === 'step' ? formState.stepRepId : formState.rampRepId,
         deloadRatio: formState.deloadRatio,
-        defaultBaseWeight: 20.0
+        defaultBaseWeight: formState.equipmentType === 'マシン' ? 25 : 20.0
       };
 
       state.exercises.push(newEx);
@@ -2448,20 +2523,23 @@
     document.getElementById('headerInfoBtn').addEventListener('click', () => {
       const ex = getExercise(activeExerciseId);
       if (!ex) return;
+      const isMachine = ex.equipmentType === 'マシン';
       const equipNote = ex.equipmentType === 'バーベル'
         ? '<br><br>※バーベル種目のため、重量の横に片側プレート重量（(重量 - 20kg) ÷ 2）を表示しています。'
-        : '';
+        : (isMachine ? '<br><br>※マシン種目のため、lbs表記（カッコ内はkg換算目安）で15lbs刻みに自動調整されます。' : '');
       if (ex.type === 'step') {
-        const inc = Number(ex.weeklyInc || 2.5);
+        const inc = Number(ex.weeklyInc || (isMachine ? 15 : 2.5));
         const pct = Math.round((ex.deloadRatio || 0.65) * 100);
+        const incLabel = isMachine ? `+${inc}lbs（${lbsToKg(inc)}kg）` : `+${inc.toFixed(1)}kg`;
+        const inc2Label = isMachine ? `+${inc * 2}lbs（${lbsToKg(inc * 2)}kg）` : `+${(inc * 2).toFixed(1)}kg`;
         openModal({
           title: `${ex.name}（${ex.equipmentType || 'バーベル'}・ステップアップ式）`,
-          body: `基準重量 W に対し、毎週 +${inc.toFixed(1)}kg ずつ負荷を上げていきます。<br><br>・1週目：W<br>・2週目：W + ${inc.toFixed(1)}kg<br>・3週目：W + ${(inc * 2).toFixed(1)}kg<br>・4週目（ディロード）：W の ${pct}%${equipNote}`,
+          body: `基準重量 W に対し、毎週 ${incLabel} ずつ負荷を上げていきます。<br><br>・1週目：W<br>・2週目：W ${incLabel}<br>・3週目：W ${inc2Label}<br>・4週目（ディロード）：W の ${pct}%${equipNote}`,
           confirmText: '閉じる',
           danger: false
         });
       } else {
-        const roundNote = ex.equipmentType === 'バーベル' ? '2.5kg刻みに丸め' : '整数に四捨五入';
+        const roundNote = isMachine ? '15lbs刻みに丸め' : (ex.equipmentType === 'バーベル' ? '2.5kg刻みに丸め' : '整数に四捨五入');
         openModal({
           title: `${ex.name}（${ex.equipmentType || 'バーベル'}・ランプアップ式）`,
           body: `基準重量 W に対し、1回のトレーニング内で4段階に負荷を高めます（${roundNote}）。<br><br>・1週目：1.0W / 1.2W / 1.4W / 1.6W<br>・2週目：1.1W / 1.3W / 1.5W / 1.7W<br>・3週目：1.2W / 1.4W / 1.6W / 1.8W<br>・4週目（ディロード）：1.0W × 3セット${equipNote}`,
