@@ -184,7 +184,8 @@
     }
 
     .exercise-card[data-part-class] {
-      border-left: 5px solid var(--part-color);
+      overflow: hidden;
+      border-top: 6px solid var(--part-color);
     }
 
     .exercise-card[data-part-class] .exercise-icon-box {
@@ -214,7 +215,8 @@
     }
 
     .history-item-card[data-part-class] {
-      border-left: 4px solid var(--part-color);
+      overflow: hidden;
+      border-top: 5px solid var(--part-color);
     }
 
     .chip-btn.part-chip.selected {
@@ -229,17 +231,18 @@
       background: var(--part-bg);
     }
 
-    /* Detail view part accent banner */
+    /* Detail view part accent banner (Top Header Strip) */
     .detail-part-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--part-bg);
       border: 1px solid var(--part-border);
-      border-left: 5px solid var(--part-color);
+      border-top: 6px solid var(--part-color);
       border-radius: var(--radius-md);
       padding: 10px 14px;
       margin-bottom: 14px;
+      overflow: hidden;
     }
 
     .detail-part-label {
