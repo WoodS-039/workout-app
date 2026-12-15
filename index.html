@@ -131,16 +131,136 @@
       margin-bottom: 22px;
     }
 
+
+    /* Body Part Color Coding */
+    .part-chest {
+      --part-color: #1E40AF;
+      --part-bg: #EFF6FF;
+      --part-border: #BFDBFE;
+      --part-text: #1E40AF;
+    }
+    .part-back {
+      --part-color: #06B6D4;
+      --part-bg: #ECFEFF;
+      --part-border: #A5F3FC;
+      --part-text: #0891B2;
+    }
+    .part-legs {
+      --part-color: #D97706;
+      --part-bg: #FFFBEB;
+      --part-border: #FDE68A;
+      --part-text: #B45309;
+    }
+    .part-shoulders {
+      --part-color: #84CC16;
+      --part-bg: #F7FEE7;
+      --part-border: #D9F99D;
+      --part-text: #4D7C0F;
+    }
+    .part-arms {
+      --part-color: #7C3AED;
+      --part-bg: #F5F3FF;
+      --part-border: #DDD6FE;
+      --part-text: #6D28D9;
+    }
+
     .part-heading {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 13px;
-      font-weight: 700;
-      color: var(--text-sub);
+      font-weight: 800;
+      color: var(--part-text, var(--text-sub));
       padding: 0 4px 8px;
       letter-spacing: 0.03em;
     }
+
+    .part-heading-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--part-color, var(--text-sub));
+      flex-shrink: 0;
+    }
+
+    .exercise-card[data-part-class] {
+      border-left: 5px solid var(--part-color);
+    }
+
+    .exercise-card[data-part-class] .exercise-icon-box {
+      border-color: var(--part-border);
+      background: var(--part-bg);
+    }
+
+    .exercise-card[data-part-class] .next-badge {
+      color: var(--part-text);
+      background: var(--part-bg);
+      border: 1px solid var(--part-border);
+    }
+
+    .exercise-card[data-part-class] .next-reps,
+    .exercise-card[data-part-class] .ramp-mini-set {
+      color: var(--part-text);
+    }
+
+    .history-part-prefix.part-chest,
+    .history-part-prefix.part-back,
+    .history-part-prefix.part-legs,
+    .history-part-prefix.part-shoulders,
+    .history-part-prefix.part-arms {
+      color: var(--part-text);
+      background: var(--part-bg);
+      border-color: var(--part-border);
+    }
+
+    .history-item-card[data-part-class] {
+      border-left: 4px solid var(--part-color);
+    }
+
+    .chip-btn.part-chip.selected {
+      background: var(--part-color);
+      border-color: var(--part-color);
+      color: #ffffff;
+    }
+
+    .chip-btn.part-chip:not(.selected) {
+      border-color: var(--part-border);
+      color: var(--part-text);
+      background: var(--part-bg);
+    }
+
+    /* Detail view part accent banner */
+    .detail-part-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--part-bg);
+      border: 1px solid var(--part-border);
+      border-left: 5px solid var(--part-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .detail-part-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--part-text);
+    }
+
+    .detail-part-equip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
 
     .exercise-list {
       display: flex;
@@ -1227,6 +1347,7 @@
 
   <!-- VIEW 2: EXERCISE DETAIL -->
   <main id="detailView" class="container hidden">
+    <div id="detailPartBar" class="detail-part-bar"></div>
     <!-- Cycles List (Chronological: 第1サイクル -> 第2サイクル -> ...) -->
     <div id="cyclesListContainer"></div>
 
@@ -1353,6 +1474,18 @@
     const STORAGE_KEY = 'workout_4week_cycle_app_v3';
 
     const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕'];
+    const PART_CLASS_MAP = {
+      '胸': 'part-chest',
+      '背中': 'part-back',
+      '脚': 'part-legs',
+      '肩': 'part-shoulders',
+      '腕': 'part-arms'
+    };
+
+    function getPartClass(bodyPart) {
+      return PART_CLASS_MAP[bodyPart] || 'part-chest';
+    }
+
     const EQUIPMENT_TYPES = ['バーベル', 'ダンベル', 'マシン'];
 
     const AVAILABLE_ICONS = [
@@ -1557,10 +1690,11 @@
     // Render Exercise Icon HTML (Custom PNG with graceful fallback)
     function renderExerciseIconHtml(ex, boxSize = 48, svgSize = 22) {
       const iconFile = ex.icon || DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_chest-01.png';
+      const pClass = getPartClass(ex.bodyPart);
       return `
-        <div class="exercise-icon-box" style="width:${boxSize}px;height:${boxSize}px;">
+        <div class="exercise-icon-box ${pClass}" style="width:${boxSize}px;height:${boxSize}px;">
           <img src="./${escapeHtml(iconFile)}" alt="${escapeHtml(ex.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-          <div class="exercise-icon-fallback ${ex.type}" style="display:none;">
+          <div class="exercise-icon-fallback ${ex.type}" style="display:none;color:var(--part-color);">
             ${getTypeSvg(ex.type, svgSize)}
           </div>
         </div>
@@ -1724,12 +1858,13 @@
         const list = state.exercises.filter(ex => ex.bodyPart === part);
         if (list.length === 0) return;
 
+        const partClass = getPartClass(part);
         const section = document.createElement('section');
-        section.className = 'part-section';
+        section.className = `part-section ${partClass}`;
 
         const heading = document.createElement('div');
         heading.className = 'part-heading';
-        heading.innerHTML = `<span>${part}</span>`;
+        heading.innerHTML = `<span class="part-heading-dot"></span><span>${part}</span>`;
         section.appendChild(heading);
 
         const cardsWrap = document.createElement('div');
@@ -1741,7 +1876,8 @@
           const equipLabel = ex.equipmentType || 'バーベル';
 
           const card = document.createElement('div');
-          card.className = 'exercise-card';
+          card.className = `exercise-card ${partClass}`;
+          card.setAttribute('data-part-class', partClass);
 
           const topHtml = `
             <div class="card-top" data-ex-id="${ex.id}">
@@ -1924,13 +2060,15 @@
         section.appendChild(dateHeader);
 
         group.items.forEach(item => {
+          const pClass = getPartClass(item.bodyPart);
           const card = document.createElement('div');
-          card.className = 'history-item-card';
+          card.className = `history-item-card ${pClass}`;
+          card.setAttribute('data-part-class', pClass);
           card.innerHTML = `
             ${renderExerciseIconHtml({ name: item.exName, bodyPart: item.bodyPart, type: item.type, icon: item.icon }, 40, 18)}
             <div class="history-item-content">
               <div class="history-item-title">
-                <span class="history-part-prefix">${escapeHtml(item.bodyPart)}</span>
+                <span class="history-part-prefix ${pClass}">${escapeHtml(item.bodyPart)}</span>
                 <span>${escapeHtml(item.exName)}</span>
               </div>
               <div class="history-item-weight">${item.weightHtml}</div>
@@ -2034,6 +2172,15 @@
 
     // Render Detail View
     function renderDetail(ex, shouldAnchor = false) {
+      const pClass = getPartClass(ex.bodyPart);
+      const partBar = document.getElementById('detailPartBar');
+      if (partBar) {
+        partBar.className = `detail-part-bar ${pClass}`;
+        partBar.innerHTML = `
+          <span class="detail-part-label"><span class="part-heading-dot"></span>${escapeHtml(ex.bodyPart)}</span>
+          <span class="detail-part-equip">${escapeHtml(ex.equipmentType || 'バーベル')}</span>
+        `;
+      }
       const cycles = getCycles(ex.id);
       const nextCycleNum = cycles.length + 1;
       const isMachine = ex.equipmentType === 'マシン';
@@ -2329,9 +2476,10 @@
 
     function renderFormChips() {
       const bpContainer = document.getElementById('bodyPartChips');
-      bpContainer.innerHTML = BODY_PARTS.map(bp => `
-        <button type="button" class="chip-btn ${formState.bodyPart === bp ? 'selected' : ''}" data-bp="${bp}">${bp}</button>
-      `).join('');
+      bpContainer.innerHTML = BODY_PARTS.map(bp => {
+        const pClass = getPartClass(bp);
+        return `<button type="button" class="chip-btn part-chip ${pClass} ${formState.bodyPart === bp ? 'selected' : ''}" data-bp="${bp}">${bp}</button>`;
+      }).join('');
       bpContainer.querySelectorAll('[data-bp]').forEach(btn => {
         btn.addEventListener('click', () => {
           formState.bodyPart = btn.getAttribute('data-bp');
