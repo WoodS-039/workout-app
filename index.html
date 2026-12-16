@@ -1567,6 +1567,14 @@
         <div id="equipmentTypeChips" class="chip-group"></div>
       </div>
 
+      <div id="barbellBarWeightGroup" class="form-group">
+        <label class="form-label" for="barbellBarWeightInput">バーの重さ（片側重量：(重量 − バー重さ) ÷ 2）</label>
+        <div class="unit-input-wrap">
+          <input id="barbellBarWeightInput" class="text-input" type="number" step="any" min="0" placeholder="20" />
+          <span class="unit-tag">kg</span>
+        </div>
+      </div>
+
       <div class="form-group">
         <label class="form-label">アイコン</label>
         <div id="iconPickerGrid" class="icon-picker-grid"></div>
@@ -1750,6 +1758,7 @@
         name: 'ベンチプレス',
         bodyPart: '胸',
         equipmentType: 'バーベル',
+        barbellBarWeight: 20,
         type: 'step',
         icon: 'icon_chest-01.png',
         isDefault: true,
@@ -1767,6 +1776,7 @@
         name: 'デッドリフト',
         bodyPart: '背中',
         equipmentType: 'バーベル',
+        barbellBarWeight: 20,
         type: 'ramp',
         icon: 'icon_back-01.png',
         isDefault: true,
@@ -1783,6 +1793,7 @@
         name: 'スクワット',
         bodyPart: '脚',
         equipmentType: 'バーベル',
+        barbellBarWeight: 20,
         type: 'ramp',
         icon: 'icon_leg-01.png',
         isDefault: true,
@@ -1841,6 +1852,9 @@
               if (typeof ex.nextCycleInc !== 'number' || isNaN(ex.nextCycleInc)) {
                 ex.nextCycleInc = isMach ? 15 : 2.5;
               }
+              if (typeof ex.barbellBarWeight !== 'number' || isNaN(ex.barbellBarWeight) || ex.barbellBarWeight < 0) {
+                ex.barbellBarWeight = 20;
+              }
             });
             return parsed;
           }
@@ -1868,6 +1882,7 @@
       equipmentType: 'バーベル',
       icon: 'icon_chest-01.png',
       type: 'step',
+      barbellBarWeight: 20,
       weeklyInc: 2.5,
       drumMin: 20,
       drumMax: 300,
@@ -1952,10 +1967,17 @@
       return 25 + Math.round((n - 25) / 15) * 15;
     }
 
-    // Barbell single-side plate calculation: (weight - 20) / 2 with parentheses
+    // Barbell single-side plate calculation: (weight - barWeight) / 2 with parentheses
+    function getBarbellSidePlateWeight(ex, weight) {
+      const barW = (ex && typeof ex.barbellBarWeight === 'number' && !isNaN(ex.barbellBarWeight))
+        ? ex.barbellBarWeight
+        : 20;
+      return Math.max(0, (Number(weight) - barW) / 2);
+    }
+
     function getBarbellSidePlateHtml(ex, weight) {
       if (!ex || ex.equipmentType !== 'バーベル') return '';
-      const side = Math.max(0, (Number(weight) - 20) / 2);
+      const side = getBarbellSidePlateWeight(ex, weight);
       return `<span class="plate-note">(${formatNum(side)}kg)</span>`;
     }
 
@@ -2234,7 +2256,7 @@
             } else {
               const pills = w.sets.map((s, idx) => {
                 const isBarbell = ex.equipmentType === 'バーベル';
-                const side = isBarbell ? Math.max(0, (Number(s) - 20) / 2) : 0;
+                const side = isBarbell ? getBarbellSidePlateWeight(ex, s) : 0;
                 const plateLine = isBarbell
                   ? `<span class="ramp-mini-plate">(${formatNum(side)}kg)</span>`
                   : '';
@@ -2703,7 +2725,7 @@
           } else {
             const setsHtml = w.sets.map((val, idx) => {
               const isBarbell = ex.equipmentType === 'バーベル';
-              const side = isBarbell ? Math.max(0, (Number(val) - 20) / 2) : 0;
+              const side = isBarbell ? getBarbellSidePlateWeight(ex, val) : 0;
               const plateLine = isBarbell
                 ? `<span class="ramp-set-plate">(${formatNum(side)}kg)</span>`
                 : '';
@@ -2816,6 +2838,10 @@
 
     // Add / Edit Exercise View Logic
     function syncUnitLabelsToEquipment() {
+      const isBarbell = formState.equipmentType === 'バーベル';
+      const barGroup = document.getElementById('barbellBarWeightGroup');
+      if (barGroup) barGroup.classList.toggle('hidden', !isBarbell);
+
       const unitLbl = getUnitLabel(formState.equipmentType);
       const incTag = document.getElementById('weeklyIncUnitTag');
       if (incTag) incTag.textContent = unitLbl;
@@ -2825,6 +2851,8 @@
     }
 
     function populateNumericInputsFromFormState() {
+      const barInput = document.getElementById('barbellBarWeightInput');
+      if (barInput) barInput.value = String(formState.barbellBarWeight ?? 20);
       document.getElementById('weeklyIncInput').value = String(formState.weeklyInc);
       document.getElementById('drumMinInput').value = String(formState.drumMin);
       document.getElementById('drumMaxInput').value = String(formState.drumMax);
@@ -2841,6 +2869,7 @@
         formState = {
           bodyPart: existingEx.bodyPart || '胸',
           equipmentType: existingEx.equipmentType || 'バーベル',
+          barbellBarWeight: typeof existingEx.barbellBarWeight === 'number' && !isNaN(existingEx.barbellBarWeight) ? existingEx.barbellBarWeight : 20,
           icon: existingEx.icon || DEFAULT_ICON_BY_PART[existingEx.bodyPart] || 'icon_chest-01.png',
           type: existingEx.type || 'step',
           weeklyInc: typeof existingEx.weeklyInc === 'number' ? existingEx.weeklyInc : (isMach ? 15 : 2.5),
@@ -2858,6 +2887,7 @@
         formState = {
           bodyPart: '胸',
           equipmentType: 'バーベル',
+          barbellBarWeight: 20,
           icon: 'icon_chest-01.png',
           type: 'step',
           weeklyInc: 2.5,
@@ -3018,6 +3048,9 @@
       }
 
       const isMach = formState.equipmentType === 'マシン';
+      const barWeightInputEl = document.getElementById('barbellBarWeightInput');
+      const barWeightVal = barWeightInputEl ? Number(barWeightInputEl.value) : 20;
+      const safeBarWeight = !isNaN(barWeightVal) && barWeightVal >= 0 ? barWeightVal : 20;
       const weeklyIncVal = Number(document.getElementById('weeklyIncInput').value);
       const drumMinVal = Number(document.getElementById('drumMinInput').value);
       const drumMaxVal = Number(document.getElementById('drumMaxInput').value);
@@ -3036,6 +3069,7 @@
           targetEx.name = name;
           targetEx.bodyPart = formState.bodyPart;
           targetEx.equipmentType = formState.equipmentType;
+          targetEx.barbellBarWeight = safeBarWeight;
           targetEx.icon = formState.icon;
           targetEx.type = formState.type;
           targetEx.weeklyInc = safeWeeklyInc;
@@ -3058,6 +3092,7 @@
         name,
         bodyPart: formState.bodyPart,
         equipmentType: formState.equipmentType,
+        barbellBarWeight: safeBarWeight,
         icon: formState.icon,
         type: formState.type,
         isDefault: false,
@@ -3090,8 +3125,9 @@
       const ex = getExercise(activeExerciseId);
       if (!ex) return;
       const isMachine = ex.equipmentType === 'マシン';
+      const barW = (typeof ex.barbellBarWeight === 'number' && !isNaN(ex.barbellBarWeight)) ? ex.barbellBarWeight : 20;
       const equipNote = ex.equipmentType === 'バーベル'
-        ? '<br><br>※バーベル種目のため、重量の横に片側プレート重量（(重量 - 20kg) ÷ 2）を表示しています。'
+        ? `<br><br>※バーベル種目のため、重量の横に片側プレート重量（(重量 − ${formatNum(barW)}kg) ÷ 2）を表示しています。`
         : (isMachine ? '<br><br>※マシン種目のため、lbs表記（カッコ内はkg換算目安）で15lbs刻みに自動調整されます。' : '');
       if (ex.type === 'step') {
         const inc = Number(ex.weeklyInc || (isMachine ? 15 : 2.5));
