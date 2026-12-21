@@ -1960,13 +1960,6 @@
         : `${val}kg`;
     }
 
-    // Round to nearest multiple of 15lbs starting from 25lbs (25, 40, 55, ...)
-    function roundToMachineLbs(num) {
-      const n = Number(num);
-      if (n <= 25) return 25;
-      return 25 + Math.round((n - 25) / 15) * 15;
-    }
-
     // Barbell single-side plate calculation: (weight - barWeight) / 2 with parentheses
     function getBarbellSidePlateWeight(ex, weight) {
       const barW = (ex && typeof ex.barbellBarWeight === 'number' && !isNaN(ex.barbellBarWeight))
@@ -2050,17 +2043,18 @@
       const isBarbell = ex.equipmentType === 'バーベル';
       const isMachine = ex.equipmentType === 'マシン';
       if (ex.type === 'step') {
-        const inc = Number(ex.weeklyInc || (isMachine ? 15 : 2.5));
+        const inc = Number(ex.weeklyInc ?? (isMachine ? 15 : 2.5));
         const preset = STEP_REP_PRESETS.find(p => p.id === ex.repPresetId) || STEP_REP_PRESETS[0];
         const deloadRatio = Number(ex.deloadRatio || 0.65);
-        const w1 = isMachine ? roundToMachineLbs(baseWeight) : (isBarbell ? roundTo2_5(baseWeight) : baseWeight);
+        const roundVal = (val) => Math.round(Number(val) * 100) / 100;
+        const w1 = isBarbell ? roundTo2_5(baseWeight) : roundVal(baseWeight);
         const rawW2 = baseWeight + inc;
         const rawW3 = baseWeight + inc * 2;
-        const w2 = isMachine ? roundToMachineLbs(rawW2) : (isBarbell ? roundTo2_5(rawW2) : Math.round(rawW2 * 10) / 10);
-        const w3 = isMachine ? roundToMachineLbs(rawW3) : (isBarbell ? roundTo2_5(rawW3) : Math.round(rawW3 * 10) / 10);
-        const w4 = isMachine
-          ? roundToMachineLbs(baseWeight * deloadRatio)
-          : (roundTo2_5(baseWeight * deloadRatio) || Math.round(baseWeight * deloadRatio));
+        const w2 = isBarbell ? roundTo2_5(rawW2) : roundVal(rawW2);
+        const w3 = isBarbell ? roundTo2_5(rawW3) : roundVal(rawW3);
+        const w4 = isBarbell
+          ? (roundTo2_5(baseWeight * deloadRatio) || Math.round(baseWeight * deloadRatio))
+          : roundVal(baseWeight * deloadRatio);
         return [
           { week: 1, weight: w1, repsText: preset.weeks[0], completedDate: null },
           { week: 2, weight: w2, repsText: preset.weeks[1], completedDate: null },
@@ -2074,9 +2068,9 @@
           [1.1, 1.3, 1.5, 1.7],
           [1.2, 1.4, 1.6, 1.8]
         ];
-        const calcSet = (raw) => isMachine
-          ? roundToMachineLbs(raw)
-          : (isBarbell ? roundTo2_5(raw) : Math.round(raw));
+        const calcSet = (raw) => isBarbell
+          ? roundTo2_5(raw)
+          : Math.round(Number(raw) * 100) / 100;
         const weeks = ratiosByWeek.map((ratios, idx) => ({
           week: idx + 1,
           sets: ratios.map(r => calcSet(baseWeight * r)),
@@ -2498,9 +2492,8 @@
         const item = document.createElement('div');
         item.className = 'drum-item';
         if (isMachine) {
-          const wInt = Math.round(w);
-          item.dataset.weight = String(wInt);
-          item.textContent = `${wInt}lbs（${lbsToKg(wInt)}kg）`;
+          item.dataset.weight = String(w);
+          item.textContent = `${formatNum(w)}lbs（${lbsToKg(w)}kg）`;
         } else {
           item.dataset.weight = String(w);
           item.textContent = `${formatNum(w)} kg`;
@@ -2524,12 +2517,12 @@
           targetIdx = idx;
         }
       });
-      selectedBaseWeight = isMachine ? Math.round(weights[targetIdx]) : weights[targetIdx];
+      selectedBaseWeight = weights[targetIdx];
 
       const updateActive = () => {
         const idx = Math.round(scroller.scrollTop / 52);
         const clamped = Math.max(0, Math.min(weights.length - 1, idx));
-        selectedBaseWeight = isMachine ? Math.round(weights[clamped]) : weights[clamped];
+        selectedBaseWeight = weights[clamped];
         scroller.querySelectorAll('.drum-item').forEach((el, i) => {
           el.classList.toggle('active', i === clamped);
         });
@@ -3128,12 +3121,12 @@
       const barW = (typeof ex.barbellBarWeight === 'number' && !isNaN(ex.barbellBarWeight)) ? ex.barbellBarWeight : 20;
       const equipNote = ex.equipmentType === 'バーベル'
         ? `<br><br>※バーベル種目のため、重量の横に片側プレート重量（(重量 − ${formatNum(barW)}kg) ÷ 2）を表示しています。`
-        : (isMachine ? '<br><br>※マシン種目のため、lbs表記（カッコ内はkg換算目安）で15lbs刻みに自動調整されます。' : '');
+        : (isMachine ? '<br><br>※マシン種目のため、lbs表記（カッコ内はkg換算目安）で表示しています。' : '');
       if (ex.type === 'step') {
         const inc = Number(ex.weeklyInc || (isMachine ? 15 : 2.5));
         const pct = Math.round((ex.deloadRatio || 0.65) * 100);
-        const incLabel = isMachine ? `+${inc}lbs（${lbsToKg(inc)}kg）` : `+${inc.toFixed(1)}kg`;
-        const inc2Label = isMachine ? `+${inc * 2}lbs（${lbsToKg(inc * 2)}kg）` : `+${(inc * 2).toFixed(1)}kg`;
+        const incLabel = isMachine ? `+${formatNum(inc)}lbs（${lbsToKg(inc)}kg）` : `+${inc.toFixed(1)}kg`;
+        const inc2Label = isMachine ? `+${formatNum(inc * 2)}lbs（${lbsToKg(inc * 2)}kg）` : `+${(inc * 2).toFixed(1)}kg`;
         openModal({
           title: `${ex.name}（${ex.equipmentType || 'バーベル'}・ステップアップ式）`,
           body: `基準重量 W に対し、毎週 ${incLabel} ずつ負荷を上げていきます。<br><br>・1週目：W<br>・2週目：W ${incLabel}<br>・3週目：W ${inc2Label}<br>・4週目（ディロード）：W の ${pct}%${equipNote}`,
@@ -3141,7 +3134,7 @@
           danger: false
         });
       } else {
-        const roundNote = isMachine ? '15lbs刻みに丸め' : (ex.equipmentType === 'バーベル' ? '2.5kg刻みに丸め' : '整数に四捨五入');
+        const roundNote = isMachine ? '小数第2位で丸め' : (ex.equipmentType === 'バーベル' ? '2.5kg刻みに丸め' : '小数第2位で丸め');
         openModal({
           title: `${ex.name}（${ex.equipmentType || 'バーベル'}・ランプアップ式）`,
           body: `基準重量 W に対し、1回のトレーニング内で4段階に負荷を高めます（${roundNote}）。<br><br>・1週目：1.0W / 1.2W / 1.4W / 1.6W<br>・2週目：1.1W / 1.3W / 1.5W / 1.7W<br>・3週目：1.2W / 1.4W / 1.6W / 1.8W<br>・4週目（ディロード）：1.0W × 3セット${equipNote}`,
