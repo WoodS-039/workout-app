@@ -173,6 +173,7 @@
       --part-done-border: #BEF264;
       --part-done-badge: #65A30D;
     }
+    .part-triceps,
     .part-arms {
       --part-color: #7C3AED;
       --part-bg: #F5F3FF;
@@ -182,6 +183,16 @@
       --part-target-glow: rgba(124, 58, 237, 0.2);
       --part-done-border: #C4B5FD;
       --part-done-badge: #7E22CE;
+    }
+    .part-biceps {
+      --part-color: #DB2777;
+      --part-bg: #FDF2F8;
+      --part-border: #FBCFE8;
+      --part-text: #BE185D;
+      --part-target-bg: #FCE7F3;
+      --part-target-glow: rgba(219, 39, 119, 0.2);
+      --part-done-border: #F9A8D4;
+      --part-done-badge: #BE185D;
     }
 
 .part-heading {
@@ -293,6 +304,8 @@
     .history-part-prefix.part-back,
     .history-part-prefix.part-legs,
     .history-part-prefix.part-shoulders,
+    .history-part-prefix.part-triceps,
+    .history-part-prefix.part-biceps,
     .history-part-prefix.part-arms {
       color: var(--part-text);
       background: #ffffff;
@@ -1693,19 +1706,21 @@
     // Register Service Worker for PWA
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=27').catch(() => {});
       });
     }
 
     const STORAGE_KEY = 'workout_4week_cycle_app_v3';
 
-    const BODY_PARTS = ['胸', '背中', '脚', '肩', '腕'];
+    const BODY_PARTS = ['胸', '背中', '脚', '肩', '上腕三頭筋', '上腕二頭筋'];
     const PART_CLASS_MAP = {
       '胸': 'part-chest',
       '背中': 'part-back',
       '脚': 'part-legs',
       '肩': 'part-shoulders',
-      '腕': 'part-arms'
+      '上腕三頭筋': 'part-triceps',
+      '上腕二頭筋': 'part-biceps',
+      '腕': 'part-triceps'
     };
 
     function getPartClass(bodyPart) {
@@ -1737,6 +1752,8 @@
       '背中': 'icon_back-01.png',
       '脚': 'icon_leg-01.png',
       '肩': 'icon_shoulder-01.png',
+      '上腕三頭筋': 'icon_arm-01.png',
+      '上腕二頭筋': 'icon_arm-02.png',
       '腕': 'icon_arm-01.png'
     };
 
@@ -1830,6 +1847,9 @@
               sq.equipmentType = 'バーベル';
             }
             parsed.exercises.forEach(ex => {
+              if (ex.bodyPart === '腕') {
+                ex.bodyPart = '上腕三頭筋';
+              }
               if (!ex.icon) {
                 ex.icon = DEFAULT_ICON_BY_PART[ex.bodyPart] || 'icon_chest-01.png';
               }
